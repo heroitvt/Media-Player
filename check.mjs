@@ -46,10 +46,15 @@ try{
  assert.equal(forwarded.url,'https://media-player-audio.heroit8x.workers.dev/bgm-media/check.mp3');
  const asset=await proxy.fetch(new Request('https://vnvc-audio.pages.dev/index.html'),{ASSETS:{fetch:()=>new Response('static')}});assert.equal(await asset.text(),'static');
 }finally{globalThis.fetch=originalFetch;}
-runWrangler(['deploy','--dry-run','--config','workers/api/wrangler.jsonc','--outdir',path.join(root,'.checks/api')]);
-runWrangler(['deploy','--dry-run','--config','workers/audio/wrangler.jsonc','--outdir',path.join(root,'.checks/audio')]);
 for(const worker of ['api','audio']){
- const map=JSON.parse(await fs.readFile(`.checks/${worker}/index.js.map`,'utf8'));
+ const generated=path.resolve(root,'.checks',worker);
+ if(!generated.startsWith(path.join(root,'.checks')+path.sep))throw Error('Unsafe check output path');
+ await fs.rm(generated,{recursive:true,force:true});
+ runWrangler(['deploy','--dry-run','--config',`workers/${worker}/wrangler.jsonc`,'--outdir',generated]);
+}
+for(const worker of ['api','audio']){
+ const config=worker==='api'?api:audio;
+ const map=JSON.parse(await fs.readFile(path.join(root,'.checks',worker,path.basename(config.main)+'.map'),'utf8'));
  assert.ok(map.sourcesContent?.some(source=>typeof source==='string'&&source.includes("import { Hono } from 'hono'")),`Original source missing from ${worker} source map`);
 }
 await fs.writeFile('.checks/verification.json',JSON.stringify({checkedAt:new Date().toISOString(),productionTargets:6,workersDryRun:2,localReferences:false,proxyChecks:true,sourceMaps:true,deployed:false},null,2));
