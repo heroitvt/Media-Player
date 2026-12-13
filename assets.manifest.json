@@ -1,0 +1,342 @@
+{
+  "sourceRepository": "https://github.com/heroitvt/audiostream",
+  "sourceCommit": "234cd958dfa931e72d58fafd216f34b0ea772006",
+  "files": [
+    {
+      "path": "ads/27.4 Phát loa Ra mắt vắc xin phòng bệnh Tay Chân Miệng (Giọng miền Nam).mp3",
+      "bytes": 1322650,
+      "sha256": "f4ecd0971fdbd2a43f6bae7420d8c8f03f56b393c7150f718b38f0b116394eba",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/ads/27.4%20Ph%C3%A1t%20loa%20Ra%20m%E1%BA%AFt%20v%E1%BA%AFc%20xin%20ph%C3%B2ng%20b%E1%BB%87nh%20Tay%20Ch%C3%A2n%20Mi%E1%BB%87ng%20(Gi%E1%BB%8Dng%20mi%E1%BB%81n%20Nam).mp3"
+    },
+    {
+      "path": "ads/28. Phát loa vắc xin phòng Não mô cầu (Giọng miền Nam).mp3",
+      "bytes": 3180826,
+      "sha256": "89e7fda38c147f69af1ba494035ab4d48aa5a4eaeac038481fe0717c9cee3ade",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/ads/28.%20Ph%C3%A1t%20loa%20v%E1%BA%AFc%20xin%20ph%C3%B2ng%20N%C3%A3o%20m%C3%B4%20c%E1%BA%A7u%20(Gi%E1%BB%8Dng%20mi%E1%BB%81n%20Nam).mp3"
+    },
+    {
+      "path": "bgm/AlouetteLaPeregrinacion68-PaulMa_37j25.mp3",
+      "bytes": 3263894,
+      "sha256": "138abcb80c019f28ef5fd05740cb80ece20c58680c27efcb96eba49b93826981",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/AlouetteLaPeregrinacion68-PaulMa_37j25.mp3"
+    },
+    {
+      "path": "bgm/ALoveForLife-Yanni-102010.mp3",
+      "bytes": 7731192,
+      "sha256": "a8588478116f0e85673d1b1a63803564cf5f6bb3bceafae0b898b7cff151d72f",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/ALoveForLife-Yanni-102010.mp3"
+    },
+    {
+      "path": "bgm/Amor-FrancisGoya_4e3f.mp3",
+      "bytes": 4359442,
+      "sha256": "0d582313b1ac0055cd92bfcc8ab51839c83ced129dbad08a051da535a78dac5d",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Amor-FrancisGoya_4e3f.mp3"
+    },
+    {
+      "path": "bgm/AutumnTale07-HoaTau-3088987_hq.mp3",
+      "bytes": 6927119,
+      "sha256": "4f3996385353ca9c62d0bf0702b6b3b731a67d896193a61c8f39dbfed9a83f8a",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/AutumnTale07-HoaTau-3088987_hq.mp3"
+    },
+    {
+      "path": "bgm/BalladePourAdeline-RichardClayderman_364u3.mp3",
+      "bytes": 3768468,
+      "sha256": "eb29abd909ff6b0b7784ffeca768f1d04993a688cd441369c73fa7ce90265e8a",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/BalladePourAdeline-RichardClayderman_364u3.mp3"
+    },
+    {
+      "path": "bgm/BalladePourAdeline-RichardClayderman_fh8u.mp3",
+      "bytes": 3844406,
+      "sha256": "075d5f9da52a2c69d61ad8620e238ab8bb4d97d87547991b6816da3c00a80b8f",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/BalladePourAdeline-RichardClayderman_fh8u.mp3"
+    },
+    {
+      "path": "bgm/BesameMucho-RichardClayderman_vf6u.mp3",
+      "bytes": 5066188,
+      "sha256": "90da19f73094d7c3c6f23172b4f9f6031f547692367b59fda5c078c8d0b35498",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/BesameMucho-RichardClayderman_vf6u.mp3"
+    },
+    {
+      "path": "bgm/Blackbirdflies-RichardClayderman_ew6g.mp3",
+      "bytes": 3299620,
+      "sha256": "a03ae4b8eb19e14e341eeb982b309ff6b8894c8dc0d79075d95b3fb78ad33918",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Blackbirdflies-RichardClayderman_ew6g.mp3"
+    },
+    {
+      "path": "bgm/BoulevardDesSolitudes-RichardClayder_3ju8x.mp3",
+      "bytes": 5376600,
+      "sha256": "7bc0f434b5f948a8d5f78f017b3b693f6bc88da3ce09d2050e6e196f67e28a5a",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/BoulevardDesSolitudes-RichardClayder_3ju8x.mp3"
+    },
+    {
+      "path": "bgm/CanonInD-BrianCrain_3ya8z.mp3",
+      "bytes": 7477760,
+      "sha256": "8263838d69136f2d9610fd6f6961ea461581db00416f9b3cdd8aaa207c2b58ba",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/CanonInD-BrianCrain_3ya8z.mp3"
+    },
+    {
+      "path": "bgm/CapeBreton-Dangcapnhat_g279.mp3",
+      "bytes": 5640478,
+      "sha256": "b2b578062fc4f38fb457d652eaa466e71429e556131ba69b2d310a3a4c76d19e",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/CapeBreton-Dangcapnhat_g279.mp3"
+    },
+    {
+      "path": "bgm/ChangingPartners-RichardClayderman_vf8b.mp3",
+      "bytes": 4131921,
+      "sha256": "b21846c51c2372dee15c6ec19604b677a860768569e61d5ad4dc72771afb8806",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/ChangingPartners-RichardClayderman_vf8b.mp3"
+    },
+    {
+      "path": "bgm/Chesara-FrancisGoya_3ax3.mp3",
+      "bytes": 4825430,
+      "sha256": "3be10cd424e984cdc13a63aabe630720e95710232a38780fc25b47b94239dc48",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Chesara-FrancisGoya_3ax3.mp3"
+    },
+    {
+      "path": "bgm/ChildhoodMemories-RichardClayderman_q4w6.mp3",
+      "bytes": 4587908,
+      "sha256": "37e0062391055a5840b1ad3ba17657d0e960c58faccc3da81e506184d7472844",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/ChildhoodMemories-RichardClayderman_q4w6.mp3"
+    },
+    {
+      "path": "bgm/Concertopourunejeune-RichardClayderm_f3wc.mp3",
+      "bytes": 5366891,
+      "sha256": "ecd041d060331a9a4c1a06b1f522c64f4332fa5dcead6b676faea7d83723bb6c",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Concertopourunejeune-RichardClayderm_f3wc.mp3"
+    },
+    {
+      "path": "bgm/ConquesNotes-FrancisGoya_p3gy.mp3",
+      "bytes": 4833454,
+      "sha256": "de31f20a42abfa382707c53827f67fa7f44540b287a27001767221332047c8fb",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/ConquesNotes-FrancisGoya_p3gy.mp3"
+    },
+    {
+      "path": "bgm/DelirinmBrandyTangolla-FrancisGoya_dtmj.mp3",
+      "bytes": 4786283,
+      "sha256": "4b638ac8d13f8246a77f74f47a65fa2b6216d186ca8b7753744a29c138500275",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/DelirinmBrandyTangolla-FrancisGoya_dtmj.mp3"
+    },
+    {
+      "path": "bgm/ElChoclo-RichardClayderman_uuvd.mp3",
+      "bytes": 4400905,
+      "sha256": "4fbd9def3a082f67dab1e5c22610ae51455b2867384f32516a17112a072f389b",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/ElChoclo-RichardClayderman_uuvd.mp3"
+    },
+    {
+      "path": "bgm/ForElise-RichardClayderman_3kcsm.mp3",
+      "bytes": 6116745,
+      "sha256": "83a0c0fce51e762bc920b27cc20fbc9a33c69f90937a778f7cfe2c6468d55ce4",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/ForElise-RichardClayderman_3kcsm.mp3"
+    },
+    {
+      "path": "bgm/ForeverInLove-V.A-2427045.mp3",
+      "bytes": 7337881,
+      "sha256": "c17ab461f4a11926e00b8896fa943f07205be657b06a5ca91811cf55cb2e5ce2",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/ForeverInLove-V.A-2427045.mp3"
+    },
+    {
+      "path": "bgm/Godfather-HoaTau-3089109.mp3",
+      "bytes": 3327114,
+      "sha256": "211d8a10df1515ef00d1c79708492c4b50f10ce604ec53ad58a388790db0c797",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Godfather-HoaTau-3089109.mp3"
+    },
+    {
+      "path": "bgm/Hello-RichardClayderman_3kcuz.mp3",
+      "bytes": 4812101,
+      "sha256": "d651c3ffaa0beb5db006e7922029ed36f8583c7c1823a5c8272437a6230d56c9",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Hello-RichardClayderman_3kcuz.mp3"
+    },
+    {
+      "path": "bgm/HungarianSonata-RichardClayderman_r77k.mp3",
+      "bytes": 4739598,
+      "sha256": "6b0d78e0ab55b97a338f624587fc21193cada0f82d37292b0fc6c6aab5cdbc27",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/HungarianSonata-RichardClayderman_r77k.mp3"
+    },
+    {
+      "path": "bgm/Invisible-RichardClayderman_3d9nt.mp3",
+      "bytes": 5022345,
+      "sha256": "f4e8fed7e15bb4ebdfc302aac184b60cf1cb7f5b4f184a2bf53a62ff9ea6408a",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Invisible-RichardClayderman_3d9nt.mp3"
+    },
+    {
+      "path": "bgm/Iwillfollowhim-guitar_3x96.mp3",
+      "bytes": 5036253,
+      "sha256": "1af806ae7dfd2e1a64d0d4717bd47885e690124ddb77624c5afa924c570b9f65",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Iwillfollowhim-guitar_3x96.mp3"
+    },
+    {
+      "path": "bgm/JardinSecret-RichardClayderman_fh9b.mp3",
+      "bytes": 3200431,
+      "sha256": "eda89df6d148f7b2ecac2e5b4a6079e904443d7d14a8597b0532a61aadc522b8",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/JardinSecret-RichardClayderman_fh9b.mp3"
+    },
+    {
+      "path": "bgm/Jasmineflower-Dangcapnhat_bms3.mp3",
+      "bytes": 6722785,
+      "sha256": "0e60619bd323330e782ad229629be83c82be0ca5fbdad9fd6fe33fdb5131d5e0",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Jasmineflower-Dangcapnhat_bms3.mp3"
+    },
+    {
+      "path": "bgm/KissTheRain-Yiruma_34qne.mp3",
+      "bytes": 6102977,
+      "sha256": "2c2da661fcac16ec576c9302636cb0f885921f950b33ff7b97102ba2ecb1ee71",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/KissTheRain-Yiruma_34qne.mp3"
+    },
+    {
+      "path": "bgm/LadyDi-RichardClayderman_veyg.mp3",
+      "bytes": 3678600,
+      "sha256": "9719c8df3aabcb3a279f8e0815fa99285bc89a411e5ed3d99a2aecb0075097f1",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/LadyDi-RichardClayderman_veyg.mp3"
+    },
+    {
+      "path": "bgm/LaNovia-FrancisGoya_7xzn.mp3",
+      "bytes": 4685467,
+      "sha256": "0ada9c48100752e0d1b61eb1824624b979a62b4ab3e2a64be95117116485a5fd",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/LaNovia-FrancisGoya_7xzn.mp3"
+    },
+    {
+      "path": "bgm/LittleRedNosedReindeer-RichardClayde_u7p9.mp3",
+      "bytes": 3310553,
+      "sha256": "41c59ed9d530653c12a63d6135149ef8c92e5a75ea451d28ed9018e3a7dc1fb8",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/LittleRedNosedReindeer-RichardClayde_u7p9.mp3"
+    },
+    {
+      "path": "bgm/LoveForLove-Dangcapnhat_x5bf.mp3",
+      "bytes": 4796040,
+      "sha256": "e7df4718baa348b2739df9a31b4e61daa9fa0439555022e001030d1547055757",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/LoveForLove-Dangcapnhat_x5bf.mp3"
+    },
+    {
+      "path": "bgm/LoveIsBlue-RichardClayderman_3da28.mp3",
+      "bytes": 4274700,
+      "sha256": "523db58244785bab423b44e27fa6dd4e3bf7210570123c2bf9963d3bc5d5f057",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/LoveIsBlue-RichardClayderman_3da28.mp3"
+    },
+    {
+      "path": "bgm/LyphardMelody-RichardClayderman_vdag.mp3",
+      "bytes": 6717582,
+      "sha256": "30730d9c0510dcadde749232df0fa3ceabe5542ae85412b3fa01bdeef93e30a6",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/LyphardMelody-RichardClayderman_vdag.mp3"
+    },
+    {
+      "path": "bgm/MariageDAmour-RichardClaydement_6f99.mp3",
+      "bytes": 3850851,
+      "sha256": "b23595074190f9953f6165467158a3a6680e0802dc9a7994f8fef559b1c8ccf8",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/MariageDAmour-RichardClaydement_6f99.mp3"
+    },
+    {
+      "path": "bgm/MariageDamour-RichardClayderman_3kc6d.mp3",
+      "bytes": 3819663,
+      "sha256": "aaad108fd857ec4b8f17ac4a85f58ebbd243fd3e8f580a589d2c946386130540",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/MariageDamour-RichardClayderman_3kc6d.mp3"
+    },
+    {
+      "path": "bgm/Masuri-HoaTau-3089085.mp3",
+      "bytes": 9748935,
+      "sha256": "7214d58fe9640e0f4c94111c34c343cb9e2dc3f454e2dc0bfc2f6d5afb28a180",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Masuri-HoaTau-3089085.mp3"
+    },
+    {
+      "path": "bgm/MillionScarletRoses-FrancisGoya_s3zj.mp3",
+      "bytes": 4682575,
+      "sha256": "4e75b5c50295d87e55d73cd643ec4273f2fe9306e2a66a0c707344de544d48b5",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/MillionScarletRoses-FrancisGoya_s3zj.mp3"
+    },
+    {
+      "path": "bgm/MusicBoxDancer-RichardClayderman_qgj9.mp3",
+      "bytes": 4415684,
+      "sha256": "0a808e4c3aef49c96f03f77f2b6704bf04337be4d7e4f64714393861af314392",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/MusicBoxDancer-RichardClayderman_qgj9.mp3"
+    },
+    {
+      "path": "bgm/Pista21AComoAmor-RichardClayderman_qazs.mp3",
+      "bytes": 4774532,
+      "sha256": "3444e2b373b8cdf8848fad3112326010ec73b0a6411535476fd029c331282f2a",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Pista21AComoAmor-RichardClayderman_qazs.mp3"
+    },
+    {
+      "path": "bgm/PromiseMe-RichardClayderman_taz7.mp3",
+      "bytes": 4696970,
+      "sha256": "3ff2a2690ec4a97462a3048f722169866801440dae0ce42e4efeefa69395db06",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/PromiseMe-RichardClayderman_taz7.mp3"
+    },
+    {
+      "path": "bgm/RitmoYRomanceRhythmRomance-Richa_excj.mp3",
+      "bytes": 10353796,
+      "sha256": "6ea7a102a29043e3d5ae32a0d698bfc4e9c62fa8957fdaaf357fcc8f54fc03d9",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/RitmoYRomanceRhythmRomance-Richa_excj.mp3"
+    },
+    {
+      "path": "bgm/RiverFlowsInYou-Yiruma_34qn7.mp3",
+      "bytes": 4534534,
+      "sha256": "31194d9d05828686a5513d6427af9b4e004f7d477bf88861959eed53e23fe02b",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/RiverFlowsInYou-Yiruma_34qn7.mp3"
+    },
+    {
+      "path": "bgm/Romantic-HoaTau-3089024.mp3",
+      "bytes": 4798217,
+      "sha256": "6248beb2d0dc3b8bc0fc546e7807bec65f129e9cc0bc763e343eb7ed5d6dd1d8",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Romantic-HoaTau-3089024.mp3"
+    },
+    {
+      "path": "bgm/RomanticSerenade-Dangcapnhat_x5c2.mp3",
+      "bytes": 5000524,
+      "sha256": "52c47627cd3efabc944c4377429aee43a73aef377fe3596ccc6d0e014a23199c",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/RomanticSerenade-Dangcapnhat_x5c2.mp3"
+    },
+    {
+      "path": "bgm/SonateNo1Diva-RichardClayderman-Nico_utnc.mp3",
+      "bytes": 4403811,
+      "sha256": "f4e178da0a1cc28372a5848fb33ff1e0c46569b3f940bf0a4bc2c1dab89a0d56",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/SonateNo1Diva-RichardClayderman-Nico_utnc.mp3"
+    },
+    {
+      "path": "bgm/SongFromSecretGarden-Dangcapnhat_nrdd.mp3",
+      "bytes": 4293177,
+      "sha256": "a0f5f934e779be44e74331210008cce738802b67bb272beeeb1b33908491f0e9",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/SongFromSecretGarden-Dangcapnhat_nrdd.mp3"
+    },
+    {
+      "path": "bgm/SouvenirsDaposEnfance-RichardClayder_upm2.mp3",
+      "bytes": 4508632,
+      "sha256": "c75fac10fd29f16a7eff8c5ae0f0529d9df17a57e017bfa0e25850a53ebb0c1c",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/SouvenirsDaposEnfance-RichardClayder_upm2.mp3"
+    },
+    {
+      "path": "bgm/SpeakSoftlyLove-RichardClayderman_vf9n.mp3",
+      "bytes": 3878481,
+      "sha256": "48ab7b52c3adcebf6e6c7beae47575f1766c8c44d7d00e7546ed4bb7d3dcec67",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/SpeakSoftlyLove-RichardClayderman_vf9n.mp3"
+    },
+    {
+      "path": "bgm/SummerLeaves-JohnEpping-3761460.mp3",
+      "bytes": 4319567,
+      "sha256": "108119acf8fc33dacc4802a34e8a3ea699939435960d54e27d3ba5a9fef28dea",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/SummerLeaves-JohnEpping-3761460.mp3"
+    },
+    {
+      "path": "bgm/SundialDreams-KevinKern-2637732.mp3",
+      "bytes": 7272148,
+      "sha256": "ab228988f0c3e0e1f930397771d2cbda85f8a6c3777a6a80dc0e5ca60c2f52f0",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/SundialDreams-KevinKern-2637732.mp3"
+    },
+    {
+      "path": "bgm/Victory-Bond_3wf7x.mp3",
+      "bytes": 6741689,
+      "sha256": "c03b0e11a94bee0a6cf664723968bf4b788db35388b9cab3db3de9ebb8ff0091",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/Victory-Bond_3wf7x.mp3"
+    },
+    {
+      "path": "bgm/VoyageToVenise-RichardClayderman_jaa8.mp3",
+      "bytes": 3887026,
+      "sha256": "ff7cfc1360f37dcd5f43ebff94b5d4b25efb2a0f5a3ce2c97697a0a64dddd6f1",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/VoyageToVenise-RichardClayderman_jaa8.mp3"
+    },
+    {
+      "path": "bgm/WomanInLove-RichardClayderman_uppc.mp3",
+      "bytes": 3506381,
+      "sha256": "3e506c5d8f706ebc4387f9d3294a20f9566599cba2c3c03760265b4fb56c9700",
+      "url": "https://raw.githubusercontent.com/heroitvt/audiostream/234cd958dfa931e72d58fafd216f34b0ea772006/bgm/WomanInLove-RichardClayderman_uppc.mp3"
+    }
+  ]
+}

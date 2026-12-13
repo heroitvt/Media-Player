@@ -1,0 +1,19 @@
+{
+  "name": "media-player-production-recovery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/bgm.test.mjs",
+    "assets:fetch": "node assets.mjs",
+    "build": "node build.mjs",
+    "check": "node check.mjs",
+    "deploy:api": "node deploy.mjs api",
+    "deploy:audio": "node deploy.mjs audio",
+    "deploy:admin": "node deploy.mjs admin",
+    "deploy:video": "node deploy.mjs video",
+    "deploy:player": "node deploy.mjs player"
+  },
+  "devDependencies": { "wrangler": "4.156.2" }
+}

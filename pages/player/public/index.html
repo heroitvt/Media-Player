@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LG Video Signage Player</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      cursor: none;
+    }
+    #app {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      background-color: #000000;
+    }
+    .standby-box {
+      text-align: center;
+      padding: 2rem;
+    }
+    .pairing-code {
+      font-size: 4.5rem;
+      font-weight: 800;
+      letter-spacing: 0.6rem;
+      color: #38bdf8;
+      margin: 1.5rem 0;
+    }
+    .diag-container {
+      width: 100vw;
+      height: 100vh;
+      padding: 2rem;
+      overflow-y: auto;
+      background: #0f172a;
+      cursor: default;
+    }
+  </style>
+  <script>
+if (!Object.getOwnPropertyDescriptors) {
+  Object.getOwnPropertyDescriptors = function (object) {
+    var descriptors = Object.create(null);
+    Reflect.ownKeys(object).forEach(function (key) {
+      descriptors[key] = Object.getOwnPropertyDescriptor(object, key);
+    });
+    return descriptors;
+  };
+}
+</script><script defer src="/assets/index-C7hrY7rP.js"></script>
+<meta name="player-build" content="34a9ddf271031ba78a32e594d702f8f5e306a41ab077f6d449a61a8e1e852591">
+</head>
+<body>
+  <div id="app"></div>
+</body>
+</html>

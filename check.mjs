@@ -1,0 +1,56 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import {runWrangler} from './wrangler.mjs';
+import {spawnSync} from 'node:child_process';
+const root=path.dirname(fileURLToPath(import.meta.url));
+process.chdir(root);
+await import('./build.mjs');
+const bgmTests=spawnSync(process.execPath,['--test','tests/bgm.test.mjs'],{cwd:root,stdio:'inherit',windowsHide:true});
+if(bgmTests.error)throw bgmTests.error;
+assert.equal(bgmTests.status,0,'Scheduled BGM tests failed');
+const readConfig=async file=>JSON.parse((await fs.readFile(file,'utf8')).replace(/^\s*\/\/.*$/gm,''));
+const api=await readConfig('workers/api/wrangler.jsonc'),audio=await readConfig('workers/audio/wrangler.jsonc');
+assert.equal(api.d1_databases[0].database_id,'ca40df3f-1d9b-4de0-82f8-229b57fd5fdb');
+assert.equal(api.migrations[0].tag,'playlist-events-v1');
+assert.equal(api.vars.ADMIN_PASSWORD,undefined);assert.equal(api.vars.JWT_SECRET,undefined);
+assert.equal(audio.services[0].service,'lg-video-signage-api');
+assert.equal(audio.vars.ADMIN_ORIGIN,'https://vnvc-admin.pages.dev');
+assert.equal(audio.vars.AUTH_API,'https://lg-video-signage-api.heroit8x.workers.dev');
+assert.ok((await fs.readFile('workers/audio/index.js','utf8')).includes('c.env.AUTH_SERVICE.fetch('));
+async function scan(dir){for(const entry of await fs.readdir(dir,{withFileTypes:true})){
+ const file=path.join(dir,entry.name);if(entry.isDirectory())await scan(file);
+ else if(/\.(html|js|json|jsonc|css)$/.test(entry.name)){
+  const text=await fs.readFile(file,'utf8');
+  assert.ok(!/https?:\/\/(?:localhost|127\.0\.0\.1):(?:5173|5174|5175|8787|8788)/.test(text),`Local URL in ${file}`);
+  assert.ok(!/LocalTest123!|local-recovery-jwt-secret|local-signage-db|local-audio-ads|local-signage-videos/.test(text),`Local config in ${file}`);
+ }
+}}
+for(const site of ['admin','audio','video','player'])await scan(`pages/${site}/dist`);
+for(const file of ['workers/api/wrangler.jsonc','workers/audio/wrangler.jsonc']){
+ assert.ok(!/00000000-0000|LocalTest123!|local-recovery/.test(await fs.readFile(file,'utf8')));
+}
+const {default:proxy}=await import('./pages/audio/_worker.js');
+const originalFetch=globalThis.fetch;
+try{
+ let forwarded;
+ globalThis.fetch=async request=>{forwarded=request;return new Response('upstream',{status:206,headers:{'Content-Range':'bytes 0-7/8'}});};
+ const body='upload-check';
+ const response=await proxy.fetch(new Request('https://vnvc-audio.pages.dev/api/admin/upload?check=1',{method:'POST',headers:{Authorization:'Bearer proxy-check'},body}),{});
+ assert.equal(forwarded.url,'https://media-player-audio.heroit8x.workers.dev/api/admin/upload?check=1');
+ assert.equal(forwarded.method,'POST');assert.equal(forwarded.headers.get('Authorization'),'Bearer proxy-check');assert.equal(await forwarded.text(),body);assert.equal(response.status,206);
+ await proxy.fetch(new Request('https://vnvc-audio.pages.dev/media/check.mp3',{headers:{Range:'bytes=0-7'}}),{});
+ assert.equal(forwarded.headers.get('Range'),'bytes=0-7');
+ await proxy.fetch(new Request('https://vnvc-audio.pages.dev/bgm-media/check.mp3',{headers:{Range:'bytes=0-7'}}),{});
+ assert.equal(forwarded.url,'https://media-player-audio.heroit8x.workers.dev/bgm-media/check.mp3');
+ const asset=await proxy.fetch(new Request('https://vnvc-audio.pages.dev/index.html'),{ASSETS:{fetch:()=>new Response('static')}});assert.equal(await asset.text(),'static');
+}finally{globalThis.fetch=originalFetch;}
+runWrangler(['deploy','--dry-run','--config','workers/api/wrangler.jsonc','--outdir',path.join(root,'.checks/api')]);
+runWrangler(['deploy','--dry-run','--config','workers/audio/wrangler.jsonc','--outdir',path.join(root,'.checks/audio')]);
+for(const worker of ['api','audio']){
+ const map=JSON.parse(await fs.readFile(`.checks/${worker}/index.js.map`,'utf8'));
+ assert.ok(map.sourcesContent?.some(source=>typeof source==='string'&&source.includes("import { Hono } from 'hono'")),`Original source missing from ${worker} source map`);
+}
+await fs.writeFile('.checks/verification.json',JSON.stringify({checkedAt:new Date().toISOString(),productionTargets:6,workersDryRun:2,localReferences:false,proxyChecks:true,sourceMaps:true,deployed:false},null,2));
+console.log('Production configuration, frontend URLs, Pages proxy and Worker dry-runs passed. Nothing deployed.');

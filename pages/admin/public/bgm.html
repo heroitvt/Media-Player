@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Playlist nhạc nền — VNVC</title><link rel="stylesheet" href="/bgm-admin.css"><script type="module" src="/bgm-admin.js"></script></head>
+<body>
+  <header><div><a href="/">← Trang quản trị</a><h1>Playlist nhạc nền</h1><p>Dùng chung cho tất cả link audio · Lịch theo giờ Việt Nam (UTC+7)</p></div><div class="actions"><button id="reload">Tải lại</button><button id="publish" class="primary" disabled>Xuất bản thay đổi</button></div></header>
+  <p id="status" role="status" aria-live="polite">Đang tải cấu hình…</p>
+  <p id="active" class="muted"></p>
+  <main id="workspace" hidden>
+    <aside class="panel"><div class="section-title"><h2>Các playlist</h2><button id="add-playlist">+ Thêm</button></div><div id="playlists"></div><p class="hint">Playlist theo dịp được phát trong khoảng lịch đã chọn. Hết lịch, hệ thống tự trở về playlist thường ngày.</p></aside>
+    <section class="panel">
+      <div class="section-title"><h2>Thiết lập playlist</h2><button id="delete-playlist" class="danger">Xóa playlist</button></div>
+      <div class="form-grid"><label>Tên playlist<input id="playlist-name" maxlength="120"></label><label class="check"><input type="checkbox" id="playlist-enabled">Bật playlist</label></div>
+      <p id="fallback-note" class="hint" hidden>Playlist thường ngày được dùng khi không có lịch theo dịp đang có hiệu lực. Luôn cần ít nhất một bài đang bật.</p>
+      <div id="schedule-fields" class="form-grid"><label>Bắt đầu (giờ Việt Nam)<input id="starts-at" type="datetime-local"></label><label>Kết thúc (giờ Việt Nam)<input id="ends-at" type="datetime-local"></label><label>Ưu tiên khi trùng lịch (0–100)<input id="priority" type="number" min="0" max="100" step="1"></label></div>
+      <p class="hint">Ví dụ: tạo “Giáng sinh”, chọn ngày bắt đầu/kết thúc và thêm các bài Noel. Lịch kết thúc không bao gồm thời điểm đã chọn. Nếu trùng lịch, playlist có ưu tiên cao hơn được phát trước.</p>
+      <h2>Thứ tự phát <span id="track-count"></span></h2><div class="table-wrap"><table><thead><tr><th>Bật</th><th>Bài nhạc / Nghệ sĩ</th><th>Thứ tự</th><th></th></tr></thead><tbody id="tracks"></tbody></table></div>
+      <p id="empty-tracks" class="hint" hidden>Chưa có bài nhạc. Chọn từ thư viện bên dưới hoặc tải file lên.</p>
+      <section class="library"><div class="section-title"><h2>Thư viện nhạc</h2><label class="upload">Tải nhạc lên<input id="upload" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac" multiple></label></div><p class="hint">MP3, WAV, OGG, M4A, AAC · tối đa 25 MB/file. Tải file chưa tự xuất bản danh sách phát.</p><input id="search" type="search" placeholder="Tìm bài trong thư viện" aria-label="Tìm bài trong thư viện"><div id="library"></div></section>
+    </section>
+  </main>
+</body></html>

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "account_id": "dc2d17eb72d3156c8324b3e26a14efaa",
+  "name": "media-player-audio",
+  "main": "entry.js",
+  "compatibility_date": "2026-11-06",
+  "compatibility_flags": [],
+  "workers_dev": true,
+  "keep_vars": true,
+  "upload_source_maps": true,
+  "assets": { "binding": "ASSETS", "directory": "./public", "run_worker_first": ["/api/*", "/media/*", "/bgm-media/*"] },
+  "vars": { "ADMIN_ORIGIN": "https://vnvc-admin.pages.dev", "AUTH_API": "https://lg-video-signage-api.heroit8x.workers.dev" },
+  "r2_buckets": [{ "binding": "AUDIO_BUCKET", "bucket_name": "media-player-audio-ads" }],
+  "services": [{ "binding": "AUTH_SERVICE", "service": "lg-video-signage-api", "environment": "production" }]
+}

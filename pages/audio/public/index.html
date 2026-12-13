@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VNVC Audio Stream</title>
+  <!-- Anti-cache Headers -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <!-- PWA Settings -->
+  <meta name="theme-color" content="#020617">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VNVC Audio Stream">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @keyframes pulse-ring {
+      0% { transform: scale(0.96); opacity: 0.8; }
+      50% { transform: scale(1.06); opacity: 0.35; }
+      100% { transform: scale(0.96); opacity: 0.8; }
+    }
+    .wave-bar {
+      transition: height 0.12s ease;
+    }
+    /* Custom scrollbar for playlist */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #06b6d4;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen overflow-hidden flex flex-col justify-between p-3 sm:p-5 selection:bg-cyan-500 selection:text-black font-sans">
+  
+  <!-- Background Glow FX -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div id="ambientGlow1" class="absolute -top-24 left-1/4 w-[36rem] h-[36rem] bg-cyan-500/10 rounded-full blur-[150px] transition-colors duration-1000"></div>
+    <div id="ambientGlow2" class="absolute -bottom-24 right-1/4 w-[36rem] h-[36rem] bg-blue-600/10 rounded-full blur-[150px] transition-colors duration-1000"></div>
+  </div>
+
+  <!-- TOP BAR: Brand, Live Tag & Global Cycle -->
+  <header class="relative z-10 w-full max-w-7xl mx-auto flex items-center justify-between pb-2.5 border-b border-slate-800/80 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-md shadow-cyan-500/30">
+        <i class="fa-solid fa-tower-broadcast text-sm text-white"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold tracking-tight text-white">VNVC AUDIO STREAM</span>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+            On Air
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400">Hệ thống phát thanh tự động trung tâm tiêm chủng VNVC</p>
+      </div>
+    </div>
+
+    <!-- Quick Cycle Switcher & Status -->
+    <div class="flex items-center gap-2.5 flex-wrap justify-end">
+      <!-- Cache Offline Switch -->
+      <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl px-2 py-1 shadow-sm">
+        <button id="toggleCacheBtn" class="flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-lg transition active:scale-95 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30" title="Bật/Tắt chế độ tự động lưu offline các bài đã phát">
+          <i id="toggleCacheIcon" class="fa-solid fa-cloud-arrow-down text-xs text-emerald-400"></i>
+          <span id="toggleCacheText">Cache offline: BẬT</span>
+        </button>
+        <span id="cacheBadge" class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-semibold shrink-0" title="Số bài đã lưu offline">
+          0 bài
+        </span>
+        <button id="clearCacheBtn" class="px-1.5 py-0.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 transition" title="Xóa toàn bộ nhạc đã cache">
+          <i class="fa-solid fa-trash-can text-[10px]"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 shadow-sm">
+        <i class="fa-solid fa-clock-rotate-left text-xs text-cyan-400"></i>
+        <span class="text-xs text-slate-300 font-medium">Chu kỳ:</span>
+        <select id="intervalSelect" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2 py-0.5 outline-none focus:border-cyan-500 cursor-pointer">
+          <option value="3600" selected>60 Phút</option>
+          <option value="1800">30 Phút</option>
+          <option value="600">10 Phút</option>
+          <option value="60">1 Phút (Test)</option>
+        </select>
+      </div>
+      <button id="forceAdBtn" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-sm" title="Chèn phát quảng cáo ngay">
+        <i class="fa-solid fa-bullhorn text-xs"></i>
+        <span class="hidden sm:inline">Chèn QC ngay</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN HORIZONTAL CONTENT (2 COLUMNS: LEFT STUDIO + RIGHT PLAYLIST) -->
+  <main class="relative z-10 w-full max-w-7xl mx-auto flex-1 grid grid-cols-12 gap-4 py-3 min-h-0">
+    
+    <!-- LEFT COLUMN (7 cols): Studio Player & Live Broadcaster Card -->
+    <section class="col-span-12 lg:col-span-7 bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xl min-h-0">
+      
+      <!-- Live Status Banner -->
+      <div id="statusBanner" class="p-3 rounded-xl bg-gradient-to-r from-cyan-950/60 via-slate-900/90 to-blue-950/60 border border-cyan-800/40 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="statusIconBox" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-cyan-500/10 text-cyan-400">
+            <i id="statusIcon" class="fa-solid fa-headphones text-xs"></i>
+          </div>
+          <div class="min-w-0">
+            <p id="modeLabel" class="text-[11px] uppercase font-bold tracking-wider text-cyan-400">Sẵn sàng phát</p>
+            <p id="modeDetail" class="text-xs font-medium text-slate-300 truncate">Đang tải danh sách phát…</p>
+          </div>
+        </div>
+        <!-- Countdown box -->
+        <div class="text-right shrink-0 bg-slate-950/60 px-3 py-1 rounded-lg border border-slate-800">
+          <p class="text-[9px] text-slate-400 uppercase font-semibold">QC tiếp theo</p>
+          <p id="adCountdownText" class="text-xs font-mono font-bold text-amber-400">--:--</p>
+        </div>
+      </div>
+
+      <!-- Disc Art & Track Info (Horizontal Flex) -->
+      <div class="flex items-center gap-5 my-auto py-2">
+        <!-- Animated Disc / Speaker Icon -->
+        <div class="relative shrink-0 w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+          <div id="visualRing" class="absolute inset-0 rounded-full border-2 border-cyan-500/20"></div>
+          <div id="visualDisc" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-cyan-600 via-blue-600 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20 flex items-center justify-center transition-transform duration-700">
+            <div class="w-full h-full rounded-full bg-slate-950 flex flex-col items-center justify-center">
+              <i id="centerIcon" class="fa-solid fa-tower-broadcast text-2xl text-cyan-400"></i>
+              <span id="centerSubtext" class="text-[8px] text-slate-400 font-semibold mt-1 tracking-wider">VNVC BGM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track Title & Meta -->
+        <div class="flex-1 min-w-0 space-y-1">
+          <div class="inline-block px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-cyan-400 uppercase font-semibold tracking-wider" id="trackTypeBadge">
+            Bản tin • Quảng cáo
+          </div>
+          <h2 id="trackTitle" class="text-base sm:text-lg font-bold text-slate-100 line-clamp-1" title="Chưa phát">
+            Chưa có bài phát
+          </h2>
+          <p id="trackArtist" class="text-xs text-slate-400 font-medium truncate flex items-center gap-1.5">
+            <i class="fa-solid fa-compact-disc text-cyan-400"></i>
+            <span>VNVC Audio Broadcast</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Waveform Visualizer Bar -->
+      <div id="visualizer" class="flex items-center justify-center gap-1.5 h-10 px-3 bg-slate-950/80 rounded-xl border border-slate-800/80 shrink-0">
+        <!-- 36 wave bars -->
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN (5 cols): Playlist & Ads Drawer (Tabs: BGM vs Ads) -->
+    <section class="col-span-12 lg:col-span-5 bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-4 flex flex-col shadow-xl min-h-0">
+      
+      <!-- TAB SELECTOR: BGM vs ADS -->
+      <div class="flex items-center gap-1.5 p-1 bg-slate-950/70 rounded-xl border border-slate-800 shrink-0 mb-2.5">
+        <button id="tabBgmBtn" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-cyan-500 text-white shadow-md shadow-cyan-500/25">
+          <i class="fa-solid fa-music text-[11px]"></i>
+          <span>Nhạc nền</span>
+          <span id="tabBgmCount" class="px-1.5 py-0.2 rounded-full text-[10px] bg-cyan-600/60 font-mono text-cyan-100 font-bold">54</span>
+        </button>
+        <button id="tabAdsBtn" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
+          <i class="fa-solid fa-bullhorn text-[11px]"></i>
+          <span>Quảng cáo</span>
+          <span id="tabAdsCount" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/20 text-amber-300 font-mono font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- VIEW 1: BGM SECTION -->
+      <div id="bgmView" class="flex flex-col flex-1 min-h-0">
+        <!-- Sub-header & Controls for BGM -->
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Điều khiển phát</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <!-- Normalization -->
+            <button id="normBtn" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/50 text-[11px] font-semibold text-indigo-300 hover:text-indigo-100 transition flex items-center gap-1.5 active:scale-95 shadow-sm" title="Tự động cân bằng độ lớn âm lượng (EBU R128 Dynamics)">
+              <i class="fa-solid fa-sliders text-[10px]"></i>
+              <span id="normText">Cân bằng: BẬT</span>
+            </button>
+            <!-- Repeat One -->
+            <button id="repeatOneBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5 active:scale-95" title="Bật/Tắt lặp lại 1 bài BGM">
+              <i class="fa-solid fa-repeat text-[10px]"></i>
+              <span id="repeatOneText">Lặp 1 bài: Tắt</span>
+            </button>
+            <!-- Shuffle -->
+            <button id="shuffleBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5 active:scale-95" title="Bật/Tắt chế độ trộn bài">
+              <i class="fa-solid fa-shuffle text-[10px]"></i>
+              <span id="shuffleText">Trộn: Tắt</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ad Upcoming Banner (Clickable to switch to Ads tab) -->
+        <div id="adSummaryBanner" class="p-2 mb-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/30 flex items-center justify-between text-xs shrink-0 cursor-pointer transition active:scale-[0.99]" title="Bấm để xem danh sách toàn bộ quảng cáo">
+          <div class="flex items-center gap-2.5 truncate">
+            <span class="w-5 text-center text-amber-400 font-bold text-xs"><i class="fa-solid fa-bullhorn"></i></span>
+            <div class="truncate">
+              <p id="adSummaryTitle" class="font-bold text-amber-300 truncate">QC tiếp theo: ...</p>
+              <p id="adSummarySub" class="text-[10px] text-amber-400/80">Phát 2 lần mỗi chu kỳ 60 phút</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-amber-300 font-semibold shrink-0 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-500/20 flex items-center gap-1">
+            <span id="adSummaryBadge">QC #1</span>
+            <i class="fa-solid fa-chevron-right text-[8px]"></i>
+          </span>
+        </div>
+
+        <!-- Scrollable BGM Playlist Container -->
+        <div id="playlistContainer" class="flex-1 overflow-y-auto space-y-1.5 pr-1 min-h-0">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- VIEW 2: ADS SECTION -->
+      <div id="adsView" class="hidden flex-col flex-1 min-h-0">
+        <!-- Sub-header for Ads -->
+        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 shrink-0">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-bullhorn text-amber-400 text-xs"></i>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-200" id="adsHeaderCount">Danh sách quảng cáo (0)</span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700">
+            Mỗi 60p phát 1 bài • 2x
+          </span>
+        </div>
+
+        <!-- Scrollable Ads Container -->
+        <div id="broadcastQueue" class="flex-1 overflow-y-auto space-y-1.5 pr-1 min-h-0">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- BOTTOM BAR: Fixed Audio Controller with Seekbar & Controls -->
+  <footer class="relative z-10 w-full max-w-7xl mx-auto bg-slate-900/90 backdrop-blur-2xl border border-slate-800 rounded-2xl p-3 sm:px-6 shadow-2xl shrink-0">
+    <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
+      
+      <!-- Progress Bar (Full Width) -->
+      <div class="w-full flex-1 order-2 sm:order-1 flex items-center gap-3">
+        <span id="currentTime" class="text-[11px] font-mono text-slate-400 w-10 text-right shrink-0">00:00</span>
+        <div id="progressContainer" class="relative flex-1 h-2 bg-slate-800 rounded-full cursor-pointer overflow-hidden group">
+          <div id="progressBar" class="absolute top-0 left-0 h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full w-0 transition-all duration-100"></div>
+        </div>
+        <span id="duration" class="text-[11px] font-mono text-slate-400 w-10 shrink-0">00:00</span>
+      </div>
+
+      <!-- Playback Buttons & Volume (Horizontal Dock) -->
+      <div class="flex items-center justify-between sm:justify-end gap-3 sm:gap-5 w-full sm:w-auto order-1 sm:order-2 shrink-0">
+        
+        <!-- Prev / Next Controls -->
+        <div class="flex items-center gap-2">
+          <button id="prevTrackBtn" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800/80 transition" title="Bài trước">
+            <i class="fa-solid fa-backward-step text-sm"></i>
+          </button>
+          
+          <!-- Master Play Button -->
+          <button id="mainPlayBtn" class="w-12 h-12 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white flex items-center justify-center text-lg shadow-lg shadow-cyan-500/30 hover:scale-105 active:scale-95 transition-all">
+            <i id="mainPlayIcon" class="fa-solid fa-play ml-0.5"></i>
+          </button>
+
+          <button id="nextTrackBtn" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800/80 transition" title="Bài kế tiếp">
+            <i class="fa-solid fa-forward-step text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Vertical Divider -->
+        <div class="h-6 w-px bg-slate-800 hidden sm:block"></div>
+
+        <!-- DUAL DEDICATED VOLUME CONTROLS (BGM & AD INDEPENDENT) -->
+        <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+          <!-- BGM Volume Slider -->
+          <div class="flex items-center gap-1.5 bg-slate-950/60 px-2.5 py-1 rounded-xl border border-cyan-500/20 shadow-inner">
+            <button id="bgmMuteBtn" class="text-cyan-400 hover:text-cyan-300 transition" title="Tắt/Bật tiếng Nhạc Nền">
+              <i id="bgmVolumeIcon" class="fa-solid fa-music text-[11px]"></i>
+            </button>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center justify-between text-[9px] font-mono text-cyan-300">
+                <span>BGM</span>
+                <span id="bgmVolPct">75%</span>
+              </div>
+              <input type="range" id="bgmVolumeSlider" min="0" max="1" step="0.05" value="0.75" class="w-16 sm:w-20 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+            </div>
+          </div>
+
+          <!-- AD Volume Slider -->
+          <div class="flex items-center gap-1.5 bg-slate-950/60 px-2.5 py-1 rounded-xl border border-amber-500/20 shadow-inner">
+            <button id="adMuteBtn" class="text-amber-400 hover:text-amber-300 transition" title="Tắt/Bật tiếng Quảng Cáo">
+              <i id="adVolumeIcon" class="fa-solid fa-bullhorn text-[11px]"></i>
+            </button>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center justify-between text-[9px] font-mono text-amber-300">
+                <span>QC</span>
+                <span id="adVolPct">100%</span>
+              </div>
+              <input type="range" id="adVolumeSlider" min="0" max="1" step="0.05" value="1.0" class="w-16 sm:w-20 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- 2 Dedicated Audio Elements -->
+  <audio id="adAudio" preload="auto"></audio>
+  <audio id="bgmAudio" preload="auto"></audio>
+
+  <!-- Load Playlist Config (Always Fresh / Anti-Cache) -->
+  <script>
+    document.write('<script src="playlist.js?v=' + Date.now() + '"><\/script>');
+  </script>
+
+  <script type="module">
+    import { selectPlaylist } from './bgm-schedule.js';
+    const adAudio = document.getElementById('adAudio');
+    const bgmAudio = document.getElementById('bgmAudio');
+
+    const mainPlayBtn = document.getElementById('mainPlayBtn');
+    const mainPlayIcon = document.getElementById('mainPlayIcon');
+    const prevTrackBtn = document.getElementById('prevTrackBtn');
+    const nextTrackBtn = document.getElementById('nextTrackBtn');
+    const forceAdBtn = document.getElementById('forceAdBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const shuffleText = document.getElementById('shuffleText');
+    const repeatOneBtn = document.getElementById('repeatOneBtn');
+    const repeatOneText = document.getElementById('repeatOneText');
+    const normBtn = document.getElementById('normBtn');
+    const normText = document.getElementById('normText');
+    
+    // Dedicated Volume Controls Elements
+    const bgmMuteBtn = document.getElementById('bgmMuteBtn');
+    const bgmVolumeIcon = document.getElementById('bgmVolumeIcon');
+    const bgmVolumeSlider = document.getElementById('bgmVolumeSlider');
+    const bgmVolPct = document.getElementById('bgmVolPct');
+
+    const adMuteBtn = document.getElementById('adMuteBtn');
+    const adVolumeIcon = document.getElementById('adVolumeIcon');
+    const adVolumeSlider = document.getElementById('adVolumeSlider');
+    const adVolPct = document.getElementById('adVolPct');
+
+    const intervalSelect = document.getElementById('intervalSelect');
+    const playlistContainer = document.getElementById('playlistContainer');
+
+    // Right Column Tabs & Ads DOM
+    const tabBgmBtn = document.getElementById('tabBgmBtn');
+    const tabAdsBtn = document.getElementById('tabAdsBtn');
+    const tabBgmCount = document.getElementById('tabBgmCount');
+    const tabAdsCount = document.getElementById('tabAdsCount');
+    const bgmView = document.getElementById('bgmView');
+    const adsView = document.getElementById('adsView');
+    const adsContainer = document.getElementById('broadcastQueue');
+    const adsHeaderCount = document.getElementById('adsHeaderCount');
+    const adSummaryBanner = document.getElementById('adSummaryBanner');
+    const adSummaryTitle = document.getElementById('adSummaryTitle');
+    const adSummarySub = document.getElementById('adSummarySub');
+    const adSummaryBadge = document.getElementById('adSummaryBadge');
+
+    const statusBanner = document.getElementById('statusBanner');
+    const statusIconBox = document.getElementById('statusIconBox');
+    const statusIcon = document.getElementById('statusIcon');
+    const modeLabel = document.getElementById('modeLabel');
+    const modeDetail = document.getElementById('modeDetail');
+    const adCountdownText = document.getElementById('adCountdownText');
+
+    const visualRing = document.getElementById('visualRing');
+    const visualDisc = document.getElementById('visualDisc');
+    const centerIcon = document.getElementById('centerIcon');
+    const centerSubtext = document.getElementById('centerSubtext');
+    const trackTypeBadge = document.getElementById('trackTypeBadge');
+    const trackTitle = document.getElementById('trackTitle');
+    const trackArtist = document.getElementById('trackArtist');
+    const visualizer = document.getElementById('visualizer');
+
+    const progressBar = document.getElementById('progressBar');
+    const progressContainer = document.getElementById('progressContainer');
+    const currentTimeEl = document.getElementById('currentTime');
+    const durationEl = document.getElementById('duration');
+
+    const glow1 = document.getElementById('ambientGlow1');
+    const glow2 = document.getElementById('ambientGlow2');
+
+    // --- State Variables ---
+    let currentMode = 'IDLE'; // 'IDLE' | 'AD' | 'BGM'
+    let isMasterPlaying = false;
+    let isShuffle = false;
+    let isRepeatOne = false;
+    let isNormalize = true; // Auto volume normalization across tracks
+
+    // Web Audio API Dynamics Compressor for Realtime Normalization
+    let audioCtx = null;
+    let bgmSourceNode = null;
+    let bgmCompressor = null;
+    let bgmMakeupGain = null;
+    let adSourceNode = null;
+    let adGainNode = null;
+
+    function initWebAudioCompressor() {
+      if (audioCtx) return;
+      // Keep native media output available during autoplay. Connecting an element
+      // to a suspended AudioContext would make successful playback inaudible.
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        const context = new AudioContextClass();
+        if (context.state === 'suspended' && !navigator.userActivation?.isActive) {
+          context.close().catch(() => {});
+          return;
+        }
+        audioCtx = context;
+
+        // 1. Compressor settings configured for broadcast music leveling (BGM)
+        bgmCompressor = audioCtx.createDynamicsCompressor();
+        bgmCompressor.threshold.setValueAtTime(-24, audioCtx.currentTime); // dB
+        bgmCompressor.knee.setValueAtTime(30, audioCtx.currentTime);        // soft knee
+        bgmCompressor.ratio.setValueAtTime(4.5, audioCtx.currentTime);      // 4.5:1 compression
+        bgmCompressor.attack.setValueAtTime(0.003, audioCtx.currentTime);   // 3ms attack
+        bgmCompressor.release.setValueAtTime(0.25, audioCtx.currentTime);   // 250ms release
+
+        // Makeup gain to restore pleasant listening loudness
+        bgmMakeupGain = audioCtx.createGain();
+        bgmMakeupGain.gain.setValueAtTime(1.35, audioCtx.currentTime);
+
+        // Connect BGM graph
+        bgmSourceNode = audioCtx.createMediaElementSource(bgmAudio);
+        bgmSourceNode.connect(bgmCompressor);
+        bgmCompressor.connect(bgmMakeupGain);
+        bgmMakeupGain.connect(audioCtx.destination);
+
+        // 2. Broadcast Voice Booster for Ads (Khuếch đại âm lượng phát loa thông báo)
+        adGainNode = audioCtx.createGain();
+        adGainNode.gain.setValueAtTime(1.8, audioCtx.currentTime); // Boost giọng đọc phát thanh rõ ràng
+        adSourceNode = audioCtx.createMediaElementSource(adAudio);
+        adSourceNode.connect(adGainNode);
+        adGainNode.connect(audioCtx.destination);
+        toggleAudioNormalization(isNormalize);
+      } catch (err) {
+        console.warn('Web Audio API not supported or already connected:', err);
+      }
+    }
+
+    function toggleAudioNormalization(enable) {
+      isNormalize = enable;
+      if (bgmCompressor && bgmMakeupGain && audioCtx) {
+        if (isNormalize) {
+          bgmCompressor.threshold.setValueAtTime(-24, audioCtx.currentTime);
+          bgmCompressor.ratio.setValueAtTime(4.5, audioCtx.currentTime);
+          bgmMakeupGain.gain.setValueAtTime(1.35, audioCtx.currentTime);
+        } else {
+          // Bypass mode
+          bgmCompressor.threshold.setValueAtTime(0, audioCtx.currentTime);
+          bgmCompressor.ratio.setValueAtTime(1, audioCtx.currentTime);
+          bgmMakeupGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
+        }
+      }
+    }
+    // Independent dedicated volumes
+    let bgmVolume = 0.75;
+    let adVolume = 1.0;
+
+    // Ad Multi-file & Rotation Support
+    let adsList = []; // Only advertisements published by admin are eligible.
+
+
+    let currentAdIndex = parseInt(localStorage.getItem('vnvc_current_ad_idx') || '0', 10);
+    if (isNaN(currentAdIndex) || currentAdIndex >= adsList.length || currentAdIndex < 0) {
+      currentAdIndex = 0;
+    }
+
+    let currentAdRound = 1;
+    const totalAdRounds = (window.AUDIO_CONFIG?.adRepeatCount) || 2;
+
+    let currentBgmIndex = 0;
+    let playlist = window.AUDIO_CONFIG?.playlist || [];
+    let bgmPlaylistName = 'Nhạc thường ngày';
+    let bgmConfig = null;
+    let bgmConfigVersion = null;
+    let bgmClockOffset = 0;
+    let bgmScheduleTimer = null;
+    let bgmRefreshRunning = false;
+    let bgmLoadRequest = 0;
+    let bgmRemainingSeconds = (window.AUDIO_CONFIG?.bgmIntervalSeconds) || 3600;
+    let countdownTimer = null;
+    let isTransitioning = false;
+
+    function escapeAdText(value) {
+      return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    let pendingAds = null;
+    let adsVersion = null;
+    let adsRefreshRunning = false;
+    let playbackRun = 0;
+    let playbackReady = false;
+    let autoplayBlocked = false;
+
+    function validBgmConfig(config) {
+      return config && typeof config.fallbackId === 'string' && Array.isArray(config.playlists) && config.playlists.some(p => p.id === config.fallbackId) && config.playlists.every(p => typeof p.id === 'string' && typeof p.name === 'string' && Array.isArray(p.tracks) && p.tracks.every(t => typeof t.src === 'string' && typeof t.title === 'string'));
+    }
+    function applyBgmConfig() {
+      if (!validBgmConfig(bgmConfig)) return;
+      const now = Date.now() + bgmClockOffset;
+      const selected = selectPlaylist(bgmConfig, now);
+      const oldTrack = playlist[currentBgmIndex];
+      const key = track => track ? new URL(track.src, window.location.href).href : '';
+      const nextIndex = oldTrack ? selected.tracks.findIndex(track => key(track) === key(oldTrack)) : -1;
+      const shouldPlay = currentMode === 'BGM' && (isMasterPlaying || isTransitioning) && !autoplayBlocked;
+      playlist = selected.tracks;
+      bgmPlaylistName = selected.name;
+      currentBgmIndex = nextIndex >= 0 ? nextIndex : 0;
+      if (nextIndex < 0) {
+        bgmLoadRequest++;
+        bgmAudio.pause();
+        bgmAudio.removeAttribute('src');
+        bgmAudio.load();
+        if (shouldPlay && playlist.length) loadAndPlayBgm(0);
+      }
+      renderPlaylist();
+      if (currentMode === 'BGM') updateUIForBgm();
+      clearTimeout(bgmScheduleTimer);
+      if (selected.nextChangeAt) {
+        const delay = Math.min(2147483647, Math.max(100, Date.parse(selected.nextChangeAt) - now + 20));
+        bgmScheduleTimer = setTimeout(() => { applyBgmConfig(); refreshDynamicBgm(); }, delay);
+      }
+    }
+    async function refreshDynamicBgm() {
+      if (bgmRefreshRunning) return;
+      bgmRefreshRunning = true;
+      try {
+        const response = await fetch('/api/bgm', {cache:'no-store', signal:AbortSignal.timeout(playbackReady ? 10000 : 1500)});
+        if (!response.ok) throw new Error('Không tải được playlist nhạc nền');
+        const data = await response.json();
+        if (!validBgmConfig(data.config) || typeof data.version !== 'string') throw new Error('Playlist nhạc nền không hợp lệ');
+        const serverTime = Date.parse(data.serverTimeUtc);
+        if (Number.isFinite(serverTime)) bgmClockOffset = serverTime - Date.now();
+        bgmConfig = data.config;
+        bgmConfigVersion = data.version;
+        try { localStorage.setItem('vnvc_bgm_config_v1', JSON.stringify({config:bgmConfig, version:bgmConfigVersion})); } catch {}
+        applyBgmConfig();
+      } catch (error) {
+        console.warn('Dùng playlist nhạc nền gần nhất:', error);
+        // Re-evaluate cached schedules even while offline: seasonal playlists expire.
+        applyBgmConfig();
+      } finally { bgmRefreshRunning = false; }
+    }
+
+    function restartPlayback(fromFirstAd = false) {
+      playbackRun++;
+      clearInterval(countdownTimer);
+      adAudio.pause();
+      bgmAudio.pause();
+      currentMode = 'IDLE';
+      isTransitioning = false;
+      isMasterPlaying = false;
+      updatePlayBtnIcon();
+      if (fromFirstAd) applyPendingAds(true);
+      startAdSequence();
+    }
+
+    function showAutoplayBlocked() {
+      autoplayBlocked = true;
+      isMasterPlaying = false;
+      updatePlayBtnIcon();
+      mainPlayBtn.title = 'Bấm để bật âm thanh';
+      mainPlayBtn.setAttribute('aria-label', 'Bấm để bật âm thanh');
+      modeDetail.textContent = 'Trình duyệt đang chặn tự phát âm thanh. Chạm hoặc bấm một phím để bắt đầu.';
+    }
+    function applyPendingAds(fromFirstAd = false) {
+      if (pendingAds === null || currentMode === 'AD' || isTransitioning) return;
+      const nextId = adsList[currentAdIndex]?.id;
+      adsList = pendingAds;
+      pendingAds = null;
+      currentAdIndex = fromFirstAd ? 0 : Math.max(0, adsList.findIndex(ad => String(ad.id) === String(nextId)));
+      localStorage.setItem('vnvc_current_ad_idx', String(currentAdIndex));
+      renderAdsList(); updateAdSummaryBanner();
+    }
+    async function refreshDynamicAds() {
+      if (adsRefreshRunning) return;
+      adsRefreshRunning = true;
+      try {
+        const response = await fetch('/api/ads', {cache:'no-store', signal: AbortSignal.timeout(playbackReady ? 10000 : 1500)});
+        if (!response.ok) throw new Error('Không tải được quảng cáo');
+        const data = await response.json();
+        if (!Array.isArray(data.ads) || typeof data.version !== 'string') return;
+        if (data.version !== adsVersion) {
+          pendingAds = data.ads;
+          adsVersion = data.version;
+          try { localStorage.setItem('media_player_ads_v2', JSON.stringify(data)); } catch {}
+          if (playbackReady) restartPlayback(true);
+          else applyPendingAds(true);
+        }
+      } catch (error) {
+        console.warn('Giữ danh sách quảng cáo gần nhất:', error);
+      } finally {
+        adsRefreshRunning = false;
+      }
+    }
+    // --- AUDIO CACHE MANAGER (Offline Storage) ---
+    const CACHE_NAME = 'vnvc-audio-offline-v1';
+    const toggleCacheBtn = document.getElementById('toggleCacheBtn');
+    const toggleCacheText = document.getElementById('toggleCacheText');
+    const toggleCacheIcon = document.getElementById('toggleCacheIcon');
+    const clearCacheBtn = document.getElementById('clearCacheBtn');
+    const cacheBadge = document.getElementById('cacheBadge');
+
+    let isCacheEnabled = localStorage.getItem('vnvc_cache_enabled') !== '0'; // Mặc định BẬT lưu cache
+
+    // Quản lý Blob Object URL đang active để tránh leak bộ nhớ
+    let activeBgmBlobUrl = null;
+    let activeAdBlobUrl = null;
+
+    function updateCacheUI() {
+      if (!toggleCacheBtn || !toggleCacheText || !toggleCacheIcon) return;
+      if (isCacheEnabled) {
+        toggleCacheBtn.className = "flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-lg transition active:scale-95 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30";
+        toggleCacheText.textContent = "Cache offline: BẬT";
+        toggleCacheIcon.className = "fa-solid fa-cloud-arrow-down text-xs text-emerald-400";
+      } else {
+        toggleCacheBtn.className = "flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-lg transition active:scale-95 bg-slate-800 border border-slate-700 text-slate-400 hover:text-slate-200";
+        toggleCacheText.textContent = "Cache offline: TẮT";
+        toggleCacheIcon.className = "fa-solid fa-globe text-xs text-slate-400";
+      }
+    }
+
+    async function getCachedAudioUrl(rawUrl, isAd = false) {
+      // Nếu tắt cache hoặc trình duyệt không hỗ trợ -> stream online bình thường
+      if (!isCacheEnabled || !('caches' in window)) {
+        return rawUrl;
+      }
+
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        const reqUrl = new URL(rawUrl, window.location.href).href;
+        const matched = await cache.match(reqUrl);
+
+        if (matched) {
+          // Đã có trong cache -> phát trực tiếp từ offline
+          const blob = await matched.blob();
+          const objectUrl = URL.createObjectURL(blob);
+          if (isAd) {
+            if (activeAdBlobUrl) URL.revokeObjectURL(activeAdBlobUrl);
+            activeAdBlobUrl = objectUrl;
+          } else {
+            if (activeBgmBlobUrl) URL.revokeObjectURL(activeBgmBlobUrl);
+            activeBgmBlobUrl = objectUrl;
+          }
+          updateCacheStats();
+          return objectUrl;
+        }
+
+        // Chưa có trong cache -> tải và lưu vào cache song song để lần sau chạy offline
+        fetch(reqUrl).then(async (res) => {
+          if (res.ok) {
+            await cache.put(reqUrl, res.clone());
+            await updateCacheStats();
+            renderPlaylist();
+            renderAdsList();
+          }
+        }).catch(err => console.warn('Cache save warning:', err));
+
+        return rawUrl;
+      } catch (err) {
+        console.warn('Lỗi đọc cache audio:', err);
+        return rawUrl;
+      }
+    }
+
+    let cachedKeysSet = new Set();
+
+    async function updateCacheStats() {
+      if (!cacheBadge) return;
+      if (!isCacheEnabled || !('caches' in window)) {
+        cachedKeysSet.clear();
+        cacheBadge.textContent = 'Online';
+        cacheBadge.className = 'text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-semibold shrink-0';
+        return;
+      }
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        const keys = await cache.keys();
+        cachedKeysSet = new Set(keys.map(k => k.url));
+        cacheBadge.textContent = `${keys.length} bài`;
+        cacheBadge.className = keys.length > 0
+          ? 'text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 shrink-0'
+          : 'text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-semibold shrink-0';
+      } catch (e) {
+        cachedKeysSet.clear();
+        cacheBadge.textContent = '0 bài';
+      }
+    }
+
+    if (toggleCacheBtn) {
+      toggleCacheBtn.addEventListener('click', () => {
+        isCacheEnabled = !isCacheEnabled;
+        localStorage.setItem('vnvc_cache_enabled', isCacheEnabled ? '1' : '0');
+        updateCacheUI();
+        updateCacheStats().then(() => {
+          renderPlaylist();
+          renderAdsList();
+        });
+      });
+    }
+
+    if (clearCacheBtn) {
+      clearCacheBtn.addEventListener('click', async () => {
+        if (confirm("Bạn có chắc chắn muốn xóa toàn bộ nhạc offline đã lưu trong máy?")) {
+          if ('caches' in window) {
+            await caches.delete(CACHE_NAME);
+            await updateCacheStats();
+            renderPlaylist();
+            renderAdsList();
+            alert('Đã xóa sạch bộ nhớ cache offline!');
+          }
+        }
+      });
+    }
+
+    // Khởi tạo stats ban đầu
+    updateCacheUI();
+    updateCacheStats().then(() => {
+      renderPlaylist();
+    });
+
+    // Generate 36 Visualizer Bars
+    const barCount = 36;
+    const bars = [];
+    for (let i = 0; i < barCount; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'wave-bar w-1 bg-slate-700 rounded-full';
+      bar.style.height = '6px';
+      visualizer.appendChild(bar);
+      bars.push(bar);
+    }
+    let animInterval = null;
+
+    function formatTime(sec) {
+      if (isNaN(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m < 10 ? '0' + m : m}:${s < 10 ? '0' + s : s}`;
+    }
+
+    // Render Right Playlist Table
+    function renderPlaylist() {
+      if (tabBgmCount) tabBgmCount.textContent = playlist.length;
+      updateAdSummaryBanner();
+      playlistContainer.innerHTML = '';
+      playlist.forEach((track, idx) => {
+        const item = document.createElement('div');
+        const isActive = (currentMode === 'BGM' && currentBgmIndex === idx);
+        item.className = `group flex items-center justify-between p-2 rounded-xl text-xs cursor-pointer transition ${
+          isActive 
+            ? 'bg-cyan-500/20 border border-cyan-500/40 text-cyan-300' 
+            : 'hover:bg-slate-800/80 text-slate-300'
+        }`;
+        
+        const isThisTrackRepeat = (isRepeatOne && currentBgmIndex === idx);
+        const isCached = isCacheEnabled && cachedKeysSet.has(new URL(track.src, window.location.href).href);
+
+        item.innerHTML = `
+          <div class="flex items-center gap-2.5 truncate flex-1 min-w-0">
+            <span class="w-5 text-center font-mono text-[11px] ${isActive ? 'text-cyan-400 font-bold' : 'text-slate-500'}">${idx + 1}</span>
+            <div class="truncate">
+              <div class="flex items-center gap-1.5 truncate">
+                <p class="font-medium truncate ${isActive ? 'text-cyan-300 font-bold' : ''}">${escapeAdText(track.title)}</p>
+                ${isCached ? '<span class="px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-mono shrink-0 font-bold" title="Đã lưu offline"><i class="fa-solid fa-cloud-arrow-down"></i> offline</span>' : ''}
+              </div>
+              <p class="text-[10px] text-slate-500 truncate">${escapeAdText(track.artist || 'VNVC BGM')}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 ml-2">
+            <!-- Nút bật/tắt lặp riêng cho bài này -->
+            <button 
+              class="repeat-track-btn w-6 h-6 rounded-md flex items-center justify-center transition ${
+                isThisTrackRepeat 
+                  ? 'bg-emerald-500 text-white shadow-sm' 
+                  : 'text-slate-500 hover:text-slate-200 hover:bg-slate-700/60 opacity-40 group-hover:opacity-100'
+              }" 
+              title="${isThisTrackRepeat ? 'Đang lặp lại bài này (Bấm để tắt)' : 'Chọn lặp lại duy nhất bài này'}"
+            >
+              <i class="fa-solid fa-repeat text-[10px]"></i>
+            </button>
+            ${isActive ? '<i class="fa-solid fa-volume-high text-xs text-cyan-400 w-4 text-center"></i>' : '<span class="w-4"></span>'}
+          </div>
+        `;
+
+        // Click vào nút lặp riêng
+        const repeatBtn = item.querySelector('.repeat-track-btn');
+        repeatBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isRepeatOne && currentBgmIndex === idx) {
+            // Đang lặp chính bài này -> tắt lặp
+            isRepeatOne = false;
+          } else {
+            // Bật lặp bài này, nếu bài này chưa phát thì chuyển sang phát luôn bài này
+            isRepeatOne = true;
+            if (currentBgmIndex !== idx) {
+              if (currentMode === 'BGM') {
+                loadAndPlayBgm(idx);
+              } else {
+                currentBgmIndex = idx;
+              }
+            }
+          }
+          updateRepeatOneUI();
+          localStorage.setItem('vnvc_repeat_one', isRepeatOne ? '1' : '0');
+          renderPlaylist();
+        });
+
+        // Click vào dòng bài hát để phát
+        item.addEventListener('click', () => {
+          if (currentMode === 'BGM') {
+            loadAndPlayBgm(idx);
+          } else {
+            currentBgmIndex = idx;
+            renderPlaylist();
+          }
+        });
+        playlistContainer.appendChild(item);
+      });
+    }
+
+    // Render Ads List & Status
+    function updateAdSummaryBanner() {
+      if (!adSummaryTitle) return;
+      if (adsList.length === 0) {
+        adSummaryTitle.textContent = "Chưa có file quảng cáo";
+        adSummarySub.textContent = "Thêm quảng cáo trong Media Player Admin";
+        adSummaryBadge.textContent = "0 file";
+        return;
+      }
+      const currentAd = adsList[currentAdIndex] || { title: "Bản tin VNVC", artist: "VNVC" };
+      if (currentMode === 'AD') {
+        adSummaryTitle.textContent = `ĐANG PHÁT: ${currentAd.title}`;
+        adSummarySub.textContent = `Lần ${currentAdRound}/${totalAdRounds} • QC #${currentAdIndex + 1}/${adsList.length}`;
+        adSummaryBadge.textContent = `Đang phát (${currentAdIndex + 1}/${adsList.length})`;
+      } else {
+        adSummaryTitle.textContent = `QC kế tiếp: ${currentAd.title}`;
+        adSummarySub.textContent = `Phát 2 lần sau mỗi chu kỳ 60 phút`;
+        adSummaryBadge.textContent = `QC #${currentAdIndex + 1}/${adsList.length}`;
+      }
+    }
+
+    function renderAdsList() {
+      forceAdBtn.disabled = adsList.length === 0;
+      forceAdBtn.style.opacity = adsList.length === 0 ? "0.45" : "1";
+      if (!adsList.length) adCountdownText.textContent = "Không có quảng cáo";
+      if (adsHeaderCount) adsHeaderCount.textContent = `Danh sách quảng cáo (${adsList.length})`;
+      if (tabAdsCount) tabAdsCount.textContent = adsList.length;
+      if (!adsContainer) return;
+      adsContainer.innerHTML = '';
+
+      if (adsList.length === 0) {
+        adsContainer.innerHTML = `
+          <div class="p-8 text-center text-slate-500 text-xs">
+            <i class="fa-solid fa-folder-open text-2xl mb-2 text-slate-600 block"></i>
+            Chưa có quảng cáo đang bật. Quản lý quảng cáo trong Media Player Admin.
+          </div>
+        `;
+        return;
+      }
+
+      adsList.forEach((ad, idx) => {
+        const isPlaying = currentMode === 'AD' && currentAdIndex === idx;
+        const isNext = currentMode !== 'AD' && currentAdIndex === idx;
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between gap-3 p-3 rounded-xl text-xs border border-slate-700 bg-slate-800/90 text-slate-200';
+        const details = document.createElement('div');
+        details.className = 'min-w-0 flex-1';
+        const title = document.createElement('p');
+        title.className = 'font-bold text-white break-words';
+        title.textContent = `${idx + 1}. ${ad.title}`;
+        const status = document.createElement('p');
+        status.className = 'text-slate-400 mt-1';
+        status.textContent = isPlaying ? `Đang phát · Lần ${currentAdRound}/${totalAdRounds}` : isNext ? 'Phát kế tiếp' : (ad.artist || 'VNVC Quảng cáo');
+        details.appendChild(title);
+        details.appendChild(status);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'shrink-0 px-2 py-1 rounded-lg border border-amber-500/40 text-amber-300';
+        button.textContent = '▶ Phát ngay';
+        button.addEventListener('click', () => {
+          currentAdIndex = idx;
+          localStorage.setItem('vnvc_current_ad_idx', String(idx));
+          if (currentMode === 'BGM') transitionToAd(); else startAdSequence();
+          renderAdsList();
+          updateAdSummaryBanner();
+        });
+        item.appendChild(details);
+        item.appendChild(button);
+        adsContainer.appendChild(item);
+      });
+    }
+
+    // Tab switcher logic
+    function switchRightTab(tab) {
+      if (tab === 'bgm') {
+        bgmView.classList.remove('hidden');
+        bgmView.classList.add('flex');
+        adsView.classList.add('hidden');
+        adsView.classList.remove('flex');
+        tabBgmBtn.className = "flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-cyan-500 text-white shadow-md shadow-cyan-500/25";
+        tabAdsBtn.className = "flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200";
+        renderPlaylist();
+      } else {
+        adsView.classList.remove('hidden');
+        adsView.classList.add('flex');
+        bgmView.classList.add('hidden');
+        bgmView.classList.remove('flex');
+        tabAdsBtn.className = "flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-amber-500 text-black shadow-md shadow-amber-500/25";
+        tabBgmBtn.className = "flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200";
+        renderAdsList();
+      }
+    }
+
+    if (tabBgmBtn) tabBgmBtn.addEventListener('click', () => switchRightTab('bgm'));
+    if (tabAdsBtn) tabAdsBtn.addEventListener('click', () => switchRightTab('ads'));
+    if (adSummaryBanner) adSummaryBanner.addEventListener('click', () => switchRightTab('ads'));
+
+    function fadeAudio(audioEl, fromVol, toVol, durationSec, onComplete) {
+      const steps = 25;
+      const stepTime = (durationSec * 1000) / steps;
+      const volDelta = (toVol - fromVol) / steps;
+      const run = playbackRun;
+      let currentStep = 0;
+      audioEl.volume = Math.max(0, Math.min(1, fromVol));
+
+      const timer = setInterval(() => {
+        if (run !== playbackRun) { clearInterval(timer); return; }
+        currentStep++;
+        const nextVol = Math.max(0, Math.min(1, audioEl.volume + volDelta));
+        audioEl.volume = nextVol;
+        if (currentStep >= steps) {
+          clearInterval(timer);
+          audioEl.volume = Math.max(0, Math.min(1, toVol));
+          if (onComplete) onComplete();
+        }
+      }, stepTime);
+    }
+
+    // 1. Play Ad Sequence (Plays 1 ad file, then increments for next cycle)
+    async function startAdSequence() {
+      applyPendingAds();
+      if (adsList.length === 0) {
+        transitionToBgm();
+        return;
+      }
+      const run = playbackRun;
+      currentMode = 'AD';
+      currentAdRound = 1;
+      const currentAd = adsList[currentAdIndex] || { title: "Bản tin VNVC", artist: "VNVC", src: "audio.mp3" };
+      
+      // Lấy URL từ cache nếu có cấu hình cache, ngược lại stream online
+      const resolvedSrc = await getCachedAudioUrl(currentAd.src, true);
+      if (run !== playbackRun) return;
+      adAudio.src = resolvedSrc;
+      updateUIForAd();
+      playAdRound(1);
+    }
+
+    function playAdRound(round) {
+      const run = playbackRun;
+      currentAdRound = round;
+      updateUIForAd();
+      initWebAudioCompressor();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      adAudio.currentTime = 0;
+      adAudio.volume = adVolume;
+      adAudio.play().then(() => {
+        if (run !== playbackRun) return;
+        autoplayBlocked = false;
+        isMasterPlaying = true;
+        updatePlayBtnIcon();
+        startVisualizer('amber');
+      }).catch(err => {
+        if (run !== playbackRun) return;
+        if (err.name === 'NotAllowedError') showAutoplayBlocked();
+        else transitionToBgm();
+      });
+    }
+
+    adAudio.addEventListener('error', () => { if (currentMode === 'AD') transitionToBgm(); });
+
+    adAudio.addEventListener('ended', () => {
+      if (currentMode !== 'AD') return;
+      if (currentAdRound < totalAdRounds) {
+        playAdRound(currentAdRound + 1);
+      } else {
+        // Hoàn tất 1 file quảng cáo, luân chuyển sang file tiếp theo cho chu kỳ 60 phút sau
+        if (adsList.length > 1) {
+          currentAdIndex = (currentAdIndex + 1) % adsList.length;
+          localStorage.setItem('vnvc_current_ad_idx', currentAdIndex.toString());
+        }
+        transitionToBgm();
+      }
+    });
+
+    // 2. Transition from Ad to BGM (Resume smoothly)
+    async function transitionToBgm() {
+      const run = playbackRun;
+      const bgmRequest = ++bgmLoadRequest;
+      currentMode = 'BGM';
+      isTransitioning = false;
+      applyPendingAds();
+      isTransitioning = true;
+      
+      const intervalSec = parseInt(intervalSelect.value, 10) || 3600;
+      bgmRemainingSeconds = intervalSec;
+      startBgmCountdown();
+
+      if (!bgmAudio.src || bgmAudio.src === '') {
+        const rawSrc = playlist[currentBgmIndex]?.src || '';
+        const resolvedSrc = await getCachedAudioUrl(rawSrc, false);
+        if (run !== playbackRun || bgmRequest !== bgmLoadRequest) return;
+        bgmAudio.src = resolvedSrc;
+      }
+
+      updateUIForBgm();
+      renderPlaylist();
+      // Start BGM with gentle fade in from 0 up to bgmVolume
+      initWebAudioCompressor();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      bgmAudio.volume = 0;
+      bgmAudio.play().then(() => {
+        if (run !== playbackRun) return;
+        autoplayBlocked = false;
+        isMasterPlaying = true;
+        updatePlayBtnIcon();
+        startVisualizer('cyan');
+        fadeAudio(bgmAudio, 0, bgmVolume, 2.0, () => {
+          isTransitioning = false;
+        });
+      }).catch(err => {
+        if (run !== playbackRun) return;
+        if (err.name === "NotAllowedError") showAutoplayBlocked();
+        else console.error("BGM playback error:", err);
+        isTransitioning = false;
+      });
+    }
+
+    // 3. Transition from BGM to Ad (Fade out, pause BGM in place)
+    function transitionToAd() {
+      applyPendingAds();
+      if (adsList.length === 0) return;
+      if (currentMode === 'AD' || isTransitioning) return;
+      isTransitioning = true;
+      stopBgmCountdown();
+
+      fadeAudio(bgmAudio, bgmAudio.volume, 0, 2.5, () => {
+        bgmAudio.pause();
+        isTransitioning = false;
+        startAdSequence();
+      });
+    }
+
+    function startBgmCountdown() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        if (currentMode === 'BGM' && isMasterPlaying) {
+          if (adsList.length === 0) { adCountdownText.textContent = 'Không có quảng cáo'; return; }
+          bgmRemainingSeconds--;
+          adCountdownText.textContent = formatTime(bgmRemainingSeconds);
+          if (bgmRemainingSeconds <= 0) {
+            transitionToAd();
+          }
+        }
+      }, 1000);
+    }
+
+    function stopBgmCountdown() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      adCountdownText.textContent = "Đang phát QC";
+    }
+
+    bgmAudio.addEventListener('ended', () => {
+      if (currentMode !== 'BGM') return;
+      if (isRepeatOne) {
+        // Lặp lại đúng bài hiện tại
+        loadAndPlayBgm(currentBgmIndex);
+        return;
+      }
+      if (isShuffle) {
+        currentBgmIndex = Math.floor(Math.random() * playlist.length);
+      } else {
+        currentBgmIndex = (currentBgmIndex + 1) % playlist.length;
+      }
+      loadAndPlayBgm(currentBgmIndex);
+    });
+
+    async function loadAndPlayBgm(idx) {
+      if (!playlist.length || !playlist[idx]) return;
+      const run = playbackRun;
+      const request = ++bgmLoadRequest;
+      initWebAudioCompressor();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      currentBgmIndex = idx;
+      const rawSrc = playlist[currentBgmIndex].src;
+      const resolvedSrc = await getCachedAudioUrl(rawSrc, false);
+      if (run !== playbackRun || request !== bgmLoadRequest || currentMode !== 'BGM') return;
+      bgmAudio.src = resolvedSrc;
+      bgmAudio.currentTime = 0;
+      bgmAudio.volume = bgmVolume;
+      bgmAudio.play().then(() => {
+        if (run !== playbackRun || request !== bgmLoadRequest) return;
+        autoplayBlocked = false;
+        isMasterPlaying = true;
+        isTransitioning = false;
+        updatePlayBtnIcon();
+        startVisualizer('cyan');
+        updateUIForBgm();
+        renderPlaylist();
+      }).catch(err => {
+        if (run !== playbackRun || request !== bgmLoadRequest) return;
+        if (err.name === 'NotAllowedError') showAutoplayBlocked();
+        else console.error('Error playing next BGM:', err);
+      });
+    }
+
+    // --- UI State Renderers ---
+    function updateUIForAd() {
+      const currentAd = adsList[currentAdIndex] || { title: "Bản tin VNVC", artist: "VNVC", src: "audio.mp3" };
+      const adProgressText = adsList.length > 1 ? ` (${currentAdIndex + 1}/${adsList.length})` : '';
+      const roundText = totalAdRounds > 1 ? ` • LẦN ${currentAdRound}/${totalAdRounds}` : '';
+      modeLabel.textContent = `📢 QUẢNG CÁO PHÁT THANH${adProgressText}${roundText}`;
+      modeLabel.className = "text-[11px] uppercase font-bold tracking-wider text-amber-400";
+      modeDetail.textContent = currentAd.title || "Bản tin VNVC";
+      statusIconBox.className = "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-amber-500/15 text-amber-400";
+      statusIcon.className = "fa-solid fa-bullhorn text-xs";
+      statusBanner.className = "p-3 rounded-xl bg-gradient-to-r from-amber-950/60 via-slate-900/90 to-orange-950/60 border border-amber-800/40 flex items-center justify-between gap-3 shrink-0";
+      
+      adCountdownText.textContent = totalAdRounds > 1 ? `Lần ${currentAdRound}/${totalAdRounds}` : `QC ${currentAdIndex + 1}/${adsList.length}`;
+      trackTypeBadge.textContent = totalAdRounds > 1 ? `Quảng cáo #${currentAdIndex + 1} • Lần ${currentAdRound}/${totalAdRounds}` : `Quảng cáo #${currentAdIndex + 1}`;
+      trackTypeBadge.className = "inline-block px-2 py-0.5 rounded bg-amber-500/15 text-[10px] font-mono text-amber-400 uppercase font-semibold tracking-wider";
+
+      trackTitle.textContent = currentAd.title || "Phát loa VNVC";
+      trackArtist.innerHTML = `<i class="fa-solid fa-microphone-lines text-amber-400"></i> <span class="text-amber-300">${currentAd.artist || 'VNVC Quảng cáo'}</span>`;
+      centerIcon.className = "fa-solid fa-bullhorn text-2xl text-amber-400";
+      centerSubtext.textContent = totalAdRounds > 1 ? `AD ${currentAdRound}/${totalAdRounds}` : `AD ${currentAdIndex + 1}/${adsList.length}`;
+
+      visualRing.style.borderColor = "rgba(245, 158, 11, 0.4)";
+      glow1.className = "absolute -top-24 left-1/4 w-[36rem] h-[36rem] bg-amber-500/15 rounded-full blur-[150px] transition-colors duration-1000";
+      glow2.className = "absolute -bottom-24 right-1/4 w-[36rem] h-[36rem] bg-orange-600/15 rounded-full blur-[150px] transition-colors duration-1000";
+
+      updateAdSummaryBanner();
+      renderAdsList();
+    }
+
+    function updateUIForBgm() {
+      const currentTrack = playlist[currentBgmIndex] || { title: "Nhạc nền", artist: "VNVC" };
+      modeLabel.textContent = `🎵 ${bgmPlaylistName} (${currentBgmIndex + 1}/${playlist.length})`;
+      modeLabel.className = "text-[11px] uppercase font-bold tracking-wider text-cyan-400";
+      modeDetail.textContent = currentTrack.title;
+      statusIconBox.className = "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-cyan-500/15 text-cyan-400";
+      statusIcon.className = "fa-solid fa-music text-xs";
+      statusBanner.className = "p-3 rounded-xl bg-gradient-to-r from-cyan-950/60 via-slate-900/90 to-blue-950/60 border border-cyan-800/40 flex items-center justify-between gap-3 shrink-0";
+
+      adCountdownText.textContent = formatTime(bgmRemainingSeconds);
+      trackTypeBadge.textContent = `Nhạc nền #${currentBgmIndex + 1}`;
+      trackTypeBadge.className = "inline-block px-2 py-0.5 rounded bg-cyan-500/15 text-[10px] font-mono text-cyan-400 uppercase font-semibold tracking-wider";
+
+      trackTitle.textContent = currentTrack.title;
+      trackArtist.innerHTML = `<i class="fa-solid fa-compact-disc text-cyan-400"></i> <span class="text-cyan-300">${currentTrack.artist || 'VNVC BGM'}</span>`;
+      centerIcon.className = "fa-solid fa-headphones text-2xl text-cyan-400";
+      centerSubtext.textContent = `BGM #${currentBgmIndex + 1}`;
+
+      visualRing.style.borderColor = "rgba(6, 182, 212, 0.4)";
+      glow1.className = "absolute -top-24 left-1/4 w-[36rem] h-[36rem] bg-cyan-500/15 rounded-full blur-[150px] transition-colors duration-1000";
+      glow2.className = "absolute -bottom-24 right-1/4 w-[36rem] h-[36rem] bg-blue-600/15 rounded-full blur-[150px] transition-colors duration-1000";
+
+      updateAdSummaryBanner();
+      renderAdsList();
+    }
+
+    function updatePlayBtnIcon() {
+      mainPlayBtn.title = isMasterPlaying ? 'Tạm dừng' : 'Phát âm thanh';
+      mainPlayBtn.setAttribute('aria-label', mainPlayBtn.title);
+      if (isMasterPlaying) {
+        mainPlayIcon.className = "fa-solid fa-pause";
+        visualRing.style.animation = "pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite";
+      } else {
+        mainPlayIcon.className = "fa-solid fa-play ml-0.5";
+        visualRing.style.animation = "none";
+        stopVisualizer();
+      }
+    }
+
+    mainPlayBtn.addEventListener('click', () => {
+      if (autoplayBlocked) { resumeAutoplay(); return; }
+      if (currentMode === 'IDLE') {
+        startAdSequence();
+      } else if (currentMode === 'AD') {
+        if (adAudio.paused) {
+          adAudio.play();
+          isMasterPlaying = true;
+          startVisualizer('amber');
+        } else {
+          adAudio.pause();
+          isMasterPlaying = false;
+          stopVisualizer();
+        }
+        updatePlayBtnIcon();
+      } else if (currentMode === 'BGM') {
+        if (bgmAudio.paused) {
+          bgmAudio.play();
+          isMasterPlaying = true;
+          startVisualizer('cyan');
+        } else {
+          bgmAudio.pause();
+          isMasterPlaying = false;
+          stopVisualizer();
+        }
+        updatePlayBtnIcon();
+      }
+    });
+
+    function updateProgress(audioEl) {
+      if (audioEl.duration) {
+        const pct = (audioEl.currentTime / audioEl.duration) * 100;
+        progressBar.style.width = `${pct}%`;
+        currentTimeEl.textContent = formatTime(audioEl.currentTime);
+        durationEl.textContent = formatTime(audioEl.duration);
+      }
+    }
+
+    adAudio.addEventListener('timeupdate', () => {
+      if (currentMode === 'AD') updateProgress(adAudio);
+    });
+    bgmAudio.addEventListener('timeupdate', () => {
+      if (currentMode === 'BGM') updateProgress(bgmAudio);
+    });
+
+    progressContainer.addEventListener('click', (e) => {
+      const activeAudio = (currentMode === 'AD') ? adAudio : bgmAudio;
+      if (activeAudio.duration) {
+        const width = progressContainer.clientWidth;
+        const clickX = e.offsetX;
+        activeAudio.currentTime = (clickX / width) * activeAudio.duration;
+      }
+    });
+
+    prevTrackBtn.addEventListener('click', () => {
+      if (currentMode === 'BGM') {
+        currentBgmIndex = (currentBgmIndex - 1 + playlist.length) % playlist.length;
+        loadAndPlayBgm(currentBgmIndex);
+      }
+    });
+
+    nextTrackBtn.addEventListener('click', () => {
+      if (currentMode === 'BGM') {
+        currentBgmIndex = (currentBgmIndex + 1) % playlist.length;
+        loadAndPlayBgm(currentBgmIndex);
+      }
+    });
+
+    forceAdBtn.addEventListener('click', () => {
+      if (adsList.length === 0) return;
+      if (currentMode === 'BGM') {
+        transitionToAd();
+      } else if (currentMode === 'IDLE') {
+        startAdSequence();
+      }
+    });
+
+    function updateRepeatOneUI() {
+      if (isRepeatOne) {
+        repeatOneBtn.className = "px-2.5 py-1 rounded-lg bg-emerald-500 border border-emerald-400 text-[11px] font-bold text-white shadow-md shadow-emerald-500/30 transition flex items-center gap-1.5 active:scale-95";
+        repeatOneText.textContent = "Lặp 1 bài: BẬT";
+      } else {
+        repeatOneBtn.className = "px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5 active:scale-95";
+        repeatOneText.textContent = "Lặp 1 bài: Tắt";
+      }
+    }
+    repeatOneBtn.addEventListener('click', () => {
+      isRepeatOne = !isRepeatOne;
+      updateRepeatOneUI();
+      localStorage.setItem('vnvc_repeat_one', isRepeatOne ? '1' : '0');
+    });
+    // Restore repeat one state
+    const savedRepeatOne = localStorage.getItem('vnvc_repeat_one');
+    if (savedRepeatOne === '1') { isRepeatOne = true; updateRepeatOneUI(); }
+
+    // --- NORMALIZATION TOGGLE HANDLER ---
+    function updateNormUI() {
+      if (isNormalize) {
+        normBtn.className = "px-2.5 py-1 rounded-lg bg-indigo-600 border border-indigo-400 text-[11px] font-bold text-white shadow-md shadow-indigo-500/30 transition flex items-center gap-1.5 active:scale-95";
+        normText.textContent = "Cân bằng: BẬT";
+      } else {
+        normBtn.className = "px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5 active:scale-95";
+        normText.textContent = "Cân bằng: Tắt";
+      }
+    }
+    normBtn.addEventListener('click', () => {
+      initWebAudioCompressor();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      isNormalize = !isNormalize;
+      toggleAudioNormalization(isNormalize);
+      updateNormUI();
+      localStorage.setItem('vnvc_normalize', isNormalize ? '1' : '0');
+    });
+    // Restore norm state
+    const savedNorm = localStorage.getItem('vnvc_normalize');
+    if (savedNorm !== null) {
+      isNormalize = (savedNorm === '1');
+    }
+    updateNormUI();
+
+    function updateShuffleUI() {
+      if (isShuffle) {
+        shuffleBtn.className = "px-2.5 py-1 rounded-lg bg-cyan-500 border border-cyan-400 text-[11px] font-bold text-white shadow-md shadow-cyan-500/30 transition flex items-center gap-1.5 active:scale-95";
+        shuffleText.textContent = "Trộn: BẬT";
+      } else {
+        shuffleBtn.className = "px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5 active:scale-95";
+        shuffleText.textContent = "Trộn: TẮT";
+      }
+    }
+    shuffleBtn.addEventListener('click', () => {
+      isShuffle = !isShuffle;
+      updateShuffleUI();
+      localStorage.setItem('vnvc_shuffle', isShuffle ? '1' : '0');
+    });
+    // Restore shuffle state
+    const savedShuffle = localStorage.getItem('vnvc_shuffle');
+    if (savedShuffle === '1') { isShuffle = true; updateShuffleUI(); }
+
+    // --- DEDICATED INDEPENDENT VOLUME HANDLERS ---
+    
+    // 1. BGM Volume Slider
+    bgmVolumeSlider.addEventListener('input', (e) => {
+      bgmVolume = parseFloat(e.target.value);
+      bgmVolPct.textContent = `${Math.round(bgmVolume * 100)}%`;
+      if (!isTransitioning) {
+        bgmAudio.volume = bgmVolume;
+      }
+      updateBgmVolumeIcon(bgmVolume);
+      localStorage.setItem('vnvc_bgm_vol', bgmVolume.toString());
+    });
+
+    bgmMuteBtn.addEventListener('click', () => {
+      if (bgmVolume > 0) {
+        bgmMuteBtn.dataset.prevVol = bgmVolume;
+        bgmVolume = 0;
+      } else {
+        bgmVolume = parseFloat(bgmMuteBtn.dataset.prevVol) || 0.75;
+      }
+      bgmVolumeSlider.value = bgmVolume;
+      bgmVolPct.textContent = `${Math.round(bgmVolume * 100)}%`;
+      if (!isTransitioning) bgmAudio.volume = bgmVolume;
+      updateBgmVolumeIcon(bgmVolume);
+      localStorage.setItem('vnvc_bgm_vol', bgmVolume.toString());
+    });
+
+    function updateBgmVolumeIcon(vol) {
+      if (vol <= 0) {
+        bgmVolumeIcon.className = "fa-solid fa-volume-xmark text-[11px] text-red-400";
+      } else if (vol < 0.5) {
+        bgmVolumeIcon.className = "fa-solid fa-volume-low text-[11px] text-cyan-300";
+      } else {
+        bgmVolumeIcon.className = "fa-solid fa-music text-[11px] text-cyan-400";
+      }
+    }
+
+    // 2. AD Volume Slider
+    adVolumeSlider.addEventListener('input', (e) => {
+      adVolume = parseFloat(e.target.value);
+      adVolPct.textContent = `${Math.round(adVolume * 100)}%`;
+      if (currentMode === 'AD') {
+        adAudio.volume = adVolume;
+      }
+      if (adGainNode && audioCtx) {
+        adGainNode.gain.setValueAtTime(1.8 * adVolume, audioCtx.currentTime);
+      }
+      updateAdVolumeIcon(adVolume);
+      localStorage.setItem('vnvc_ad_vol', adVolume.toString());
+    });
+
+    adMuteBtn.addEventListener('click', () => {
+      if (adVolume > 0) {
+        adMuteBtn.dataset.prevVol = adVolume;
+        adVolume = 0;
+      } else {
+        adVolume = parseFloat(adMuteBtn.dataset.prevVol) || 1.0;
+      }
+      adVolumeSlider.value = adVolume;
+      adVolPct.textContent = `${Math.round(adVolume * 100)}%`;
+      if (currentMode === 'AD') adAudio.volume = adVolume;
+      if (adGainNode && audioCtx) {
+        adGainNode.gain.setValueAtTime(1.8 * adVolume, audioCtx.currentTime);
+      }
+      updateAdVolumeIcon(adVolume);
+      localStorage.setItem('vnvc_ad_vol', adVolume.toString());
+    });
+
+    function updateAdVolumeIcon(vol) {
+      if (vol <= 0) {
+        adVolumeIcon.className = "fa-solid fa-volume-xmark text-[11px] text-red-400";
+      } else if (vol < 0.5) {
+        adVolumeIcon.className = "fa-solid fa-volume-low text-[11px] text-amber-300";
+      } else {
+        adVolumeIcon.className = "fa-solid fa-bullhorn text-[11px] text-amber-400";
+      }
+    }
+
+    const savedInterval = localStorage.getItem('vnvc_ad_interval');
+    if (Array.from(intervalSelect.options).some(option => option.value === savedInterval)) {
+      intervalSelect.value = savedInterval;
+    }
+    intervalSelect.addEventListener('change', (e) => {
+      localStorage.setItem('vnvc_ad_interval', e.target.value);
+      const newSec = parseInt(e.target.value, 10);
+      if (currentMode === 'BGM') {
+        bgmRemainingSeconds = newSec;
+        adCountdownText.textContent = formatTime(bgmRemainingSeconds);
+      }
+    });
+
+    function startVisualizer(color) {
+      if (animInterval) clearInterval(animInterval);
+      bars.forEach(b => {
+        b.className = `wave-bar w-1 rounded-full ${color === 'amber' ? 'bg-amber-400' : 'bg-cyan-400'}`;
+      });
+      animInterval = setInterval(() => {
+        bars.forEach((bar) => {
+          const h = Math.floor(Math.random() * 26) + 4;
+          bar.style.height = `${h}px`;
+        });
+      }, 100);
+    }
+
+    function stopVisualizer() {
+      if (animInterval) clearInterval(animInterval);
+      bars.forEach(bar => {
+        bar.style.height = '6px';
+        bar.className = 'wave-bar w-1 rounded-full bg-slate-700';
+      });
+    }
+
+    renderPlaylist();
+    renderAdsList();
+    updateAdSummaryBanner();
+    // Load saved volume settings or defaults
+    const savedBgmVol = localStorage.getItem('vnvc_bgm_vol');
+    if (savedBgmVol !== null) {
+      bgmVolume = parseFloat(savedBgmVol);
+      bgmVolumeSlider.value = bgmVolume;
+      bgmVolPct.textContent = `${Math.round(bgmVolume * 100)}%`;
+      updateBgmVolumeIcon(bgmVolume);
+    }
+    const savedAdVol = localStorage.getItem('vnvc_ad_vol');
+    if (savedAdVol !== null) {
+      adVolume = parseFloat(savedAdVol);
+      adVolumeSlider.value = adVolume;
+      adVolPct.textContent = `${Math.round(adVolume * 100)}%`;
+      updateAdVolumeIcon(adVolume);
+    }
+    bgmAudio.volume = bgmVolume;
+    adAudio.volume = adVolume;
+    if (adGainNode && audioCtx) {
+      adGainNode.gain.setValueAtTime(1.8 * adVolume, audioCtx.currentTime);
+    }
+
+    try {
+      const savedAds = JSON.parse(localStorage.getItem('media_player_ads_v2') || 'null');
+      if (savedAds && Array.isArray(savedAds.ads)) { adsVersion = savedAds.version; pendingAds = savedAds.ads; applyPendingAds(); }
+    } catch {}
+    try {
+      const savedBgm = JSON.parse(localStorage.getItem('vnvc_bgm_config_v1') || 'null');
+      if (validBgmConfig(savedBgm?.config)) { bgmConfig = savedBgm.config; bgmConfigVersion = savedBgm.version; applyBgmConfig(); }
+    } catch {}
+    Promise.allSettled([refreshDynamicAds(), refreshDynamicBgm()]).then(() => {
+      playbackReady = true;
+      if (currentMode === 'IDLE') restartPlayback();
+    });
+    setInterval(refreshDynamicBgm, 120000);
+    window.addEventListener('focus', refreshDynamicBgm);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { applyBgmConfig(); refreshDynamicBgm(); } });
+    function resumeAutoplay(event) {
+      if (!autoplayBlocked) return;
+      if (event?.target && mainPlayBtn.contains(event.target)) return;
+      // Ignore modifier/navigation keys; native buttons handle Enter/Space via click.
+      if (event?.type === 'keydown' && (event.ctrlKey || event.altKey || event.metaKey || ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'Escape'].includes(event.key))) return;
+      autoplayBlocked = false;
+      initWebAudioCompressor();
+      if (audioCtx?.state === 'suspended') audioCtx.resume();
+      if (currentMode === 'AD') playAdRound(currentAdRound);
+      else transitionToBgm();
+    }
+    document.addEventListener('click', resumeAutoplay, true);
+    document.addEventListener('keydown', resumeAutoplay, true);
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
