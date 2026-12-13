@@ -27,7 +27,12 @@ async function scan(dir){for(const entry of await fs.readdir(dir,{withFileTypes:
   assert.ok(!/LocalTest123!|local-recovery-jwt-secret|local-signage-db|local-audio-ads|local-signage-videos/.test(text),`Local config in ${file}`);
  }
 }}
-for(const site of ['admin','audio','video','player'])await scan(`pages/${site}/dist`);
+for(const site of ['admin','audio','video','player']){
+ const config=await readConfig(`pages/${site}/wrangler.jsonc`);
+ assert.equal(config.account_id,undefined,'Pages uses CLOUDFLARE_ACCOUNT_ID, not account_id');
+ assert.equal(config.name,`vnvc-${site}`);
+ await scan(`pages/${site}/dist`);
+}
 for(const file of ['workers/api/wrangler.jsonc','workers/audio/wrangler.jsonc']){
  assert.ok(!/00000000-0000|LocalTest123!|local-recovery/.test(await fs.readFile(file,'utf8')));
 }
