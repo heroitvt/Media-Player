@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {buildAdminShell} from './admin-shell.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url));
@@ -11,6 +12,7 @@ for(const site of ['admin','audio','video','player']){
  if(!output.startsWith(root+path.sep)||path.basename(output)!=='dist')throw Error('Unsafe output path');
  await fs.rm(output,{recursive:true,force:true});
  await fs.cp(source,output,{recursive:true});
+ if(site==='admin')await buildAdminShell(output);
  if(site==='audio')for(const file of ['_worker.js','_routes.json'])await fs.copyFile(path.join(root,'pages/audio',file),path.join(output,file));
 }
 const workerAssets=path.join(root,'workers/audio/public');

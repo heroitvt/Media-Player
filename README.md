@@ -59,7 +59,7 @@ npm run deploy:player
 
 ### Playlist nhạc nền động theo lịch
 
-- Mở trang quản trị, chọn **Nhạc nền theo lịch** hoặc vào `/bgm.html` trên domain admin.
+- Mở trang quản trị, chọn **Nhạc nền & Lịch phát** trong sidebar. Trình chỉnh sửa nằm ngay trong panel, dùng chung phiên đăng nhập; `/bgm.html` cũ tự chuyển về `/#bgm`. Sidebar chia nhóm nội dung, hệ thống và các lối tắt mở player.
 - Playlist **Nhạc thường ngày** ban đầu chứa 54 bài sẵn có. Có thể sửa tên bài, sắp thứ tự và bật/tắt bài; luôn phải còn ít nhất một bài được bật.
 - Bấm **+ Thêm**, đặt tên như **Giáng sinh**, chọn ngày/giờ bắt đầu và kết thúc theo UTC+7, thêm các bài từ thư viện hoặc upload file mới, rồi **Xuất bản thay đổi**.
 - Ngoài thời gian đã chọn, playlist theo dịp không được phát. Hệ thống tự quay về playlist thường ngày khi không còn lịch nào phù hợp. Lịch dùng ngày/giờ cụ thể, gồm cả năm.

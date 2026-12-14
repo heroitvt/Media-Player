@@ -1,7 +1,8 @@
+export function mountBgm(root = document) {
 const audioApi = 'https://vnvc-audio.pages.dev';
 const authApi = 'https://lg-video-signage-api.heroit8x.workers.dev';
 const token = localStorage.getItem('lg_admin_jwt');
-const $ = id => document.getElementById(id);
+const $ = id => root.querySelector('#' + id);
 let config, version, selectedId, library = [], dirty = false, busy = false;
 const selected = () => config?.playlists.find(playlist => playlist.id === selectedId);
 function status(text, error = false) { $('status').textContent = text; $('status').dataset.error = String(error); }
@@ -92,5 +93,9 @@ $('upload').onchange = async event => {
   } catch (error) { status(error.message, true); }
   finally { event.target.value = ''; setBusy(false); renderTracks(); renderLibrary(); }
 };
-window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue = ''; } });
+const beforeUnload = event => { if (dirty) { event.preventDefault(); event.returnValue = ''; } };
+window.addEventListener('beforeunload', beforeUnload);
 load();
+
+return () => window.removeEventListener('beforeunload', beforeUnload);
+}
