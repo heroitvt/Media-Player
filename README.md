@@ -61,7 +61,7 @@ npm run deploy:player
 
 - Mở trang quản trị, chọn **Nhạc nền & Lịch phát** trong sidebar. Trình chỉnh sửa nằm ngay trong panel, dùng chung phiên đăng nhập; `/bgm.html` cũ tự chuyển về `/#bgm`. Sidebar chia nhóm nội dung, hệ thống và các lối tắt mở player.
 - Playlist **Nhạc thường ngày** ban đầu chứa 54 bài sẵn có. Có thể sửa tên bài, sắp thứ tự và bật/tắt bài; luôn phải còn ít nhất một bài được bật.
-- Bấm **+ Thêm**, đặt tên như **Giáng sinh**, chọn ngày/giờ bắt đầu và kết thúc theo UTC+7, thêm các bài từ thư viện hoặc upload file mới, rồi **Xuất bản thay đổi**.
+- Bấm **+ Thêm**, đặt tên như **Giáng sinh**, chọn ngày/giờ bắt đầu và kết thúc theo UTC+7, thêm các bài từ thư viện hoặc upload file mới, rồi **Lưu & áp dụng thay đổi**.
 - Ngoài thời gian đã chọn, playlist theo dịp không được phát. Hệ thống tự quay về playlist thường ngày khi không còn lịch nào phù hợp. Lịch dùng ngày/giờ cụ thể, gồm cả năm.
 - Nếu trùng lịch, playlist có ưu tiên cao hơn được chọn; khi cùng ưu tiên, lịch bắt đầu gần hơn được chọn trước, cuối cùng dùng mã playlist để quyết định ổn định.
 - Cấu hình dùng chung cho toàn bộ link audio, chưa phân chia theo trung tâm. Player đang mở kiểm tra thay đổi tối đa mỗi 2 phút, khi trở lại tab, và tự tính mốc chuyển lịch từ cấu hình đã nhận. Nếu mất mạng, lịch trong cấu hình đã lưu vẫn được xét để không tiếp tục phát playlist theo dịp đã hết hạn.
@@ -87,3 +87,5 @@ Giới hạn autoplay của trình duyệt vẫn áp dụng: trang tự yêu c�
 - Tải nhiều file có tiến trình byte/% cho từng file, thời gian đã chạy, số file đã lưu và nút Dừng tải. Gửi xong 100% vẫn chờ máy chủ xác nhận lưu; mất tiến triển 60 giây hoặc quá 10 phút sẽ báo lỗi và mở lại thao tác.
 - Nút **Gỡ** chỉ bỏ bài khỏi playlist. **Xóa file** trong thư viện xóa file đã tải lên sau xác nhận; nhạc mặc định không có nút xóa. File còn trong bất kỳ playlist đã xuất bản nào phải được gỡ và xuất bản lại trước.
 - Xóa và xuất bản dùng chung điều kiện ETag trên manifest, giữ dấu file đã xóa để ngăn thao tác đồng thời xuất bản đường dẫn không còn tồn tại.
+
+Nút **Lưu & áp dụng thay đổi** lưu toàn bộ cấu hình nhạc nền. Thêm, sửa hoặc xóa playlist đều là thay đổi cần lưu; chọn xem một playlist không tạo thay đổi. Trạng thái chưa lưu được hiển thị riêng để không nhầm với playlist đang phát.

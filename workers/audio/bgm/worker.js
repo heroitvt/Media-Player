@@ -69,7 +69,7 @@ export function withBgm(base, { localAuth = false } = {}) {
         let config;
         try { config = validateConfig(await request.json()); } catch (error) { return json({ error: error.message }, 400); }
         const current = await readConfig(env.AUDIO_BUCKET);
-        if (request.headers.get('If-Match') !== current.version) return json({ error: 'Có người vừa sửa cấu hình. Hãy tải lại trước khi xuất bản.' }, 409);
+        if (request.headers.get('If-Match') !== current.version) return json({ error: 'Có người vừa sửa cấu hình. Hãy tải lại trước khi lưu và áp dụng.' }, 409);
         config.deletedSources = current.config.deletedSources || [];
         for (const src of new Set(config.playlists.flatMap(playlist => playlist.tracks).map(track => track.src))) {
           if (config.deletedSources.includes(src)) return json({ error: 'Một file nhạc đã bị xóa. Hãy gỡ bài đó khỏi playlist.' }, 400);
@@ -90,7 +90,7 @@ export function withBgm(base, { localAuth = false } = {}) {
         const src='/bgm-media/'+file,current=await readConfig(env.AUDIO_BUCKET);
         if(request.headers.get('If-Match')!==current.version)return json({error:'Cấu hình đã thay đổi. Hãy tải lại trước khi xóa.'},409);
         const used=current.config.playlists.filter(playlist=>playlist.tracks.some(track=>track.src===src));
-        if(used.length)return json({error:'Bài đang được dùng trong playlist: '+used.map(p=>p.name).join(', ')+'. Hãy gỡ bài và xuất bản lại trước khi xóa file.'},409);
+        if(used.length)return json({error:'Bài đang được dùng trong playlist: '+used.map(p=>p.name).join(', ')+'. Hãy gỡ bài và lưu và áp dụng lại trước khi xóa file.'},409);
         // Reserve deletion in the same conditional manifest used by publication.
         // A concurrent publish cannot reference a file being deleted.
         const config={...current.config,deletedSources:[...new Set([...(current.config.deletedSources||[]),src])]};

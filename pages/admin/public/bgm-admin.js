@@ -8,8 +8,9 @@ let config, version, selectedId, library = [], dirty = false, busy = false;
 let uploadController;
 const selected = () => config?.playlists.find(playlist => playlist.id === selectedId);
 function status(text, error = false) { $('status').textContent = text; $('status').dataset.error = String(error); }
-function markDirty() { dirty = true; $('publish').disabled = busy; }
-function setBusy(value) { busy = value; $('workspace').inert = value; $('publish').disabled = value || !dirty; $('reload').disabled = value; $('upload').disabled = value; $('add-playlist').disabled = value; }
+function updateSaveState() { const text=dirty?'Có thay đổi chưa lưu. Lưu & áp dụng thay đổi sẽ lưu toàn bộ cấu hình playlist, bài nhạc và lịch phát.':'Toàn bộ cấu hình playlist đã được lưu. Chọn playlist để chỉnh sửa; chỉ có thay đổi mới cần lưu lại.'; if($('save-state').textContent!==text)$('save-state').textContent=text; }
+function markDirty() { dirty = true; $('publish').disabled = busy; updateSaveState(); }
+function setBusy(value) { busy = value; $('workspace').inert = value; $('publish').disabled = value || !dirty; $('reload').disabled = value; $('upload').disabled = value; $('add-playlist').disabled = value; if(config)updateSaveState(); }
 function node(tag, text, className) { const item = document.createElement(tag); if (text !== undefined) item.textContent = text; if (className) item.className = className; return item; }
 function button(text, action) { const element = node('button', text); element.type = 'button'; element.addEventListener('click', action); return element; }
 async function api(path, options = {}) {
@@ -51,7 +52,7 @@ function renderLibrary() {
     add.disabled = playlist.tracks.some(t => t.src === track.src); if (add.disabled) add.textContent = 'Đã thêm';
     const actions=node('div',undefined,'library-actions');actions.append(add);
     if(track.src.startsWith('/bgm-media/'))actions.append(button('Xóa file',async()=>{
-      if(busy||!confirm(`Xóa vĩnh viễn file “${track.title}” khỏi thư viện? Bài sẽ được gỡ khỏi các playlist chưa xuất bản. Nếu đang dùng trong playlist đã xuất bản, bạn cần gỡ bài và xuất bản lại trước.`))return;
+      if(busy||!confirm(`Xóa vĩnh viễn file “${track.title}” khỏi thư viện? Bài sẽ được gỡ khỏi các playlist chưa lưu. Nếu đang dùng trong playlist đã lưu trên hệ thống, bạn cần gỡ bài và lưu và áp dụng lại trước.`))return;
       setBusy(true);
       try{
         const result=await api('/api/admin/bgm/files/'+encodeURIComponent(track.src.slice('/bgm-media/'.length)),{method:'DELETE',headers:{'If-Match':version}});
@@ -71,7 +72,7 @@ function render() {
   renderTracks(); renderLibrary();
 }
 async function load() {
-  if (dirty && !confirm('Bỏ các thay đổi chưa xuất bản và tải lại?')) return;
+  if (dirty && !confirm('Bỏ các thay đổi chưa lưu và tải lại?')) return;
   setBusy(true);
   try {
     if (!token) throw Error('Bạn cần đăng nhập tại Trang quản trị trước.');
@@ -81,13 +82,13 @@ async function load() {
     library = []; let cursor = null;
     do { const result = await api('/api/admin/bgm/library' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : '')); if (!cursor) library.push(...result.defaults); library.push(...result.files); cursor = result.cursor; } while (cursor);
     dirty = false; $('workspace').hidden = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name;
-    status('Đã tải cấu hình. Mọi thay đổi chỉ có hiệu lực sau khi bấm Xuất bản.'); render();
+    status('Đã tải cấu hình. Mọi thay đổi chỉ có hiệu lực sau khi bấm Lưu & áp dụng thay đổi.'); render();
   } catch (error) { status(error.message, true); }
   finally { setBusy(false); }
 }
 $('reload').onclick = load;
 $('add-playlist').onclick = () => { const playlist = { id: crypto.randomUUID(), name: 'Playlist mới', enabled: true, priority: 10, schedule: { startsAt: '', endsAt: '' }, tracks: [] }; config.playlists.push(playlist); selectedId = playlist.id; markDirty(); render(); $('playlist-name').focus(); };
-$('delete-playlist').onclick = () => { if (selectedId === config.fallbackId) return; config.playlists = config.playlists.filter(p => p.id !== selectedId); selectedId = config.fallbackId; markDirty(); render(); };
+$('delete-playlist').onclick = () => { if (selectedId === config.fallbackId) return; const name=selected().name; config.playlists = config.playlists.filter(p => p.id !== selectedId); selectedId = config.fallbackId; markDirty(); render(); status(`Đã gỡ playlist “${name}” khỏi bản chỉnh sửa. Bấm Lưu & áp dụng thay đổi để lưu việc xóa này. Cấu hình đang áp dụng chưa thay đổi.`); };
 $('playlist-name').oninput = event => { selected().name = event.target.value; markDirty(); renderPlaylists(); };
 $('playlist-enabled').onchange = event => { selected().enabled = event.target.checked; markDirty(); renderPlaylists(); };
 for (const [id, key] of [['starts-at', 'startsAt'], ['ends-at', 'endsAt']]) $(id).onchange = event => { selected().schedule[key] = utcTime(event.target.value); markDirty(); };
@@ -95,7 +96,7 @@ $('priority').onchange = event => { selected().priority = Number(event.target.va
 $('search').oninput = renderLibrary;
 $('publish').onclick = async () => {
   if (!dirty || busy) return; setBusy(true);
-  try { const data = await api('/api/admin/bgm', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': version }, body: JSON.stringify(config) }); version = data.version; dirty = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name; status('Đã xuất bản. Player đang mở nhận thay đổi trong tối đa 2 phút; chuyển lịch tự động theo giờ Việt Nam.'); }
+  try { const data = await api('/api/admin/bgm', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': version }, body: JSON.stringify(config) }); version = data.version; dirty = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name; status('Đã lưu và áp dụng toàn bộ cấu hình playlist. Player đang mở nhận thay đổi trong tối đa 2 phút; chuyển lịch tự động theo giờ Việt Nam.'); }
   catch (error) { status(error.message, true); }
   finally { setBusy(false); }
 };
@@ -134,7 +135,7 @@ $('upload').onchange = async event => {
       }
       summary();
     }
-    status(`${signal.aborted?'Đã dừng. ':''}Đã lưu ${completed}/${files.length} file${failed?` (${failed} lỗi, xem chi tiết bên dưới)`:''}.${completed?' Bấm Xuất bản để áp dụng playlist.':''}`,failed>0);
+    status(`${signal.aborted?'Đã dừng. ':''}Đã lưu ${completed}/${files.length} file${failed?` (${failed} lỗi, xem chi tiết bên dưới)`:''}.${completed?' Bấm Lưu & áp dụng thay đổi để áp dụng playlist.':''}`,failed>0);
   } finally {
     clearInterval(clock);summary();uploadController=null;$('cancel-upload').disabled=true;input.value='';setBusy(false);renderTracks();renderLibrary();
   }
