@@ -5,6 +5,7 @@ const authApi = 'https://lg-video-signage-api.heroit8x.workers.dev';
 const token = localStorage.getItem('lg_admin_jwt');
 const $ = id => root.querySelector('#' + id);
 let config, version, selectedId, library = [], dirty = false, busy = false;
+let savedConfig;
 let uploadController;
 const selected = () => config?.playlists.find(playlist => playlist.id === selectedId);
 function status(text, error = false) { $('status').textContent = text; $('status').dataset.error = String(error); }
@@ -45,9 +46,25 @@ function renderTracks() {
 function renderLibrary() {
   const query = $('search').value.toLocaleLowerCase('vi');
   const playlist = selected();
+  const usageMap = source => {
+    const map=new Map();
+    for(const list of source?.playlists||[])for(const src of new Set(list.tracks.map(track=>track.src))){
+      if(!map.has(src))map.set(src,[]);
+      map.get(src).push({id:list.id,name:list.name});
+    }
+    return map;
+  };
+  const draftUsage=usageMap(config),savedUsage=usageMap(savedConfig);
   const filtered = library.filter(track => (track.title + ' ' + track.artist).toLocaleLowerCase('vi').includes(query));
   $('library').replaceChildren(...filtered.map(track => {
-    const item = node('div', undefined, 'library-item'), name = node('span', track.title);
+    const item = node('div', undefined, 'library-item'), name = node('div', undefined, 'library-track');
+    name.append(node('strong',track.title,'library-title'));
+    if(track.src.startsWith('/bgm-media/')){
+      const current=draftUsage.get(track.src)||[],saved=savedUsage.get(track.src)||[];
+      const note=node('p',current.length?'Có trong: '+current.map(list=>list.name).join(' · '):'Chưa có trong playlist nào','library-usage');
+      note.dataset.state=current.length?'used':'unused';name.append(note);
+      if(JSON.stringify(current)!==JSON.stringify(saved))name.append(node('p','Chưa lưu thay đổi · Hiện đã lưu: '+(saved.length?saved.map(list=>list.name).join(' · '):'chưa có trong playlist nào'),'library-usage-draft'));
+    }
     const add = button('Thêm', () => { playlist.tracks.push({ id: track.id, title: track.title, artist: track.artist, src: track.src, enabled: true }); markDirty(); renderTracks(); renderLibrary(); });
     add.disabled = playlist.tracks.some(t => t.src === track.src); if (add.disabled) add.textContent = 'Đã thêm';
     const actions=node('div',undefined,'library-actions');actions.append(add);
@@ -78,7 +95,7 @@ async function load() {
     if (!token) throw Error('Bạn cần đăng nhập tại Trang quản trị trước.');
     const identityResponse = await fetch(authApi + '/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
     const identity = await identityResponse.json(); if (!identityResponse.ok || identity.user?.role !== 'ADMIN') throw Error('Cần tài khoản admin. Hãy đăng nhập lại tại Trang quản trị.');
-    const data = await api('/api/admin/bgm'); config = data.config; version = data.version; selectedId = config.playlists.some(p => p.id === selectedId) ? selectedId : config.fallbackId;
+    const data = await api('/api/admin/bgm'); config = data.config; savedConfig=structuredClone(config); version = data.version; selectedId = config.playlists.some(p => p.id === selectedId) ? selectedId : config.fallbackId;
     library = []; let cursor = null;
     do { const result = await api('/api/admin/bgm/library' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : '')); if (!cursor) library.push(...result.defaults); library.push(...result.files); cursor = result.cursor; } while (cursor);
     dirty = false; $('workspace').hidden = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name;
@@ -89,14 +106,14 @@ async function load() {
 $('reload').onclick = load;
 $('add-playlist').onclick = () => { const playlist = { id: crypto.randomUUID(), name: 'Playlist mới', enabled: true, priority: 10, schedule: { startsAt: '', endsAt: '' }, tracks: [] }; config.playlists.push(playlist); selectedId = playlist.id; markDirty(); render(); $('playlist-name').focus(); };
 $('delete-playlist').onclick = () => { if (selectedId === config.fallbackId) return; const name=selected().name; config.playlists = config.playlists.filter(p => p.id !== selectedId); selectedId = config.fallbackId; markDirty(); render(); status(`Đã gỡ playlist “${name}” khỏi bản chỉnh sửa. Bấm Lưu & áp dụng thay đổi để lưu việc xóa này. Cấu hình đang áp dụng chưa thay đổi.`); };
-$('playlist-name').oninput = event => { selected().name = event.target.value; markDirty(); renderPlaylists(); };
+$('playlist-name').oninput = event => { selected().name = event.target.value; markDirty(); renderPlaylists(); renderLibrary(); };
 $('playlist-enabled').onchange = event => { selected().enabled = event.target.checked; markDirty(); renderPlaylists(); };
 for (const [id, key] of [['starts-at', 'startsAt'], ['ends-at', 'endsAt']]) $(id).onchange = event => { selected().schedule[key] = utcTime(event.target.value); markDirty(); };
 $('priority').onchange = event => { selected().priority = Number(event.target.value); markDirty(); };
 $('search').oninput = renderLibrary;
 $('publish').onclick = async () => {
   if (!dirty || busy) return; setBusy(true);
-  try { const data = await api('/api/admin/bgm', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': version }, body: JSON.stringify(config) }); version = data.version; dirty = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name; status('Đã lưu và áp dụng toàn bộ cấu hình playlist. Player đang mở nhận thay đổi trong tối đa 2 phút; chuyển lịch tự động theo giờ Việt Nam.'); }
+  try { const data = await api('/api/admin/bgm', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': version }, body: JSON.stringify(config) }); version = data.version; savedConfig=structuredClone(config); dirty = false; renderLibrary(); $('active').textContent = 'Đang áp dụng: ' + data.active.name; status('Đã lưu và áp dụng toàn bộ cấu hình playlist. Player đang mở nhận thay đổi trong tối đa 2 phút; chuyển lịch tự động theo giờ Việt Nam.'); }
   catch (error) { status(error.message, true); }
   finally { setBusy(false); }
 };
