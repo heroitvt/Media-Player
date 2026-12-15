@@ -16,6 +16,7 @@ export async function buildAdminShell(output) {
  replace('{id:"audio",label:"Audio & Quảng cáo",adminOnly:!0}', '{id:"audio",label:"Quảng cáo audio",adminOnly:!0},{id:"bgm",label:"Nhạc nền & Lịch phát",adminOnly:!0}');
  replace('Ee=()=>({Authorization:`Bearer ${e}`});P.useEffect', 'Ee=()=>({Authorization:`Bearer ${e}`});P.useEffect(()=>{if(s&&location.hash==="#bgm")i("bgm")},[s]);P.useEffect');
  replace('s&&l==="users"&&a.jsx(rm,{token:e})', 's&&a.jsx(BgmPanel,{active:l==="bgm"}),s&&l==="users"&&a.jsx(rm,{token:e})');
+ replace('children:[a.jsx("div",{children:v.title}),(s||v.uploaded_by===n.id)', 'children:[a.jsx("div",{children:v.title}),a.jsxs("p",{className:"video-uploader",children:["Người tải lên: ",a.jsx("span",{children:v.uploaded_by_username||"Không xác định"})]}),(s||v.uploaded_by===n.id)');
  replace('hi.createRoot(document.getElementById("root"))', 'const {AdminSidebar,BgmPanel}=createAdminUI(P);hi.createRoot(document.getElementById("root"))');
  source = 'import {createAdminUI} from "/admin-shell.js";\n' + source;
  // A changed recovered bundle must have a new URL to avoid stale immutable caches.

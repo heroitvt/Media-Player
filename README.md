@@ -89,3 +89,7 @@ Giới hạn autoplay của trình duyệt vẫn áp dụng: trang tự yêu c�
 - Xóa và xuất bản dùng chung điều kiện ETag trên manifest, giữ dấu file đã xóa để ngăn thao tác đồng thời xuất bản đường dẫn không còn tồn tại.
 
 Nút **Lưu & áp dụng thay đổi** lưu toàn bộ cấu hình nhạc nền. Thêm, sửa hoặc xóa playlist đều là thay đổi cần lưu; chọn xem một playlist không tạo thay đổi. Trạng thái chưa lưu được hiển thị riêng để không nhầm với playlist đang phát.
+
+### Người tải video
+
+Thư viện video hiển thị tên tài khoản dưới tên mỗi video. API entry `workers/api/entry.js` bổ sung `uploaded_by_username` vào danh sách đã xác thực, tra theo `videos.uploaded_by` với tài khoản hiện tại. Video thiếu thông tin hoặc tài khoản không còn tồn tại trả `null` và giao diện ghi “Không xác định”. Không cập nhật dữ liệu lịch sử hay quyền đổi tên/xóa video.

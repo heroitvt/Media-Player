@@ -2,7 +2,7 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "account_id": "dc2d17eb72d3156c8324b3e26a14efaa",
   "name": "lg-video-signage-api",
-  "main": "index.js",
+  "main": "entry.js",
   "compatibility_date": "2024-09-23",
   "compatibility_flags": [],
   "workers_dev": true,
