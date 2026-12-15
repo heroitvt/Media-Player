@@ -70,7 +70,9 @@ export function withBgm(base, { localAuth = false } = {}) {
         try { config = validateConfig(await request.json()); } catch (error) { return json({ error: error.message }, 400); }
         const current = await readConfig(env.AUDIO_BUCKET);
         if (request.headers.get('If-Match') !== current.version) return json({ error: 'Có người vừa sửa cấu hình. Hãy tải lại trước khi xuất bản.' }, 409);
+        config.deletedSources = current.config.deletedSources || [];
         for (const src of new Set(config.playlists.flatMap(playlist => playlist.tracks).map(track => track.src))) {
+          if (config.deletedSources.includes(src)) return json({ error: 'Một file nhạc đã bị xóa. Hãy gỡ bài đó khỏi playlist.' }, 400);
           if (src.startsWith('/bgm-media/') && !await env.AUDIO_BUCKET.head('bgm-files/' + src.slice('/bgm-media/'.length))) return json({ error: 'Một file nhạc đã không còn trong thư viện.' }, 400);
         }
         const saved = await env.AUDIO_BUCKET.put(manifestKey, JSON.stringify(config), { onlyIf: current.object ? { etagMatches: current.version.replaceAll('"', '') } : { etagDoesNotMatch: '*' }, httpMetadata: { contentType: 'application/json' } });
@@ -78,8 +80,24 @@ export function withBgm(base, { localAuth = false } = {}) {
         return json({ version: saved.httpEtag, active: selectPlaylist(config) });
       }
       if (route === '/api/admin/bgm/library' && request.method === 'GET') {
+        const {config}=await readConfig(env.AUDIO_BUCKET);
         const listed = await env.AUDIO_BUCKET.list({ prefix: 'bgm-files/', cursor: url.searchParams.get('cursor') || undefined, limit: 100, include: ['httpMetadata', 'customMetadata'] });
-        return json({ defaults, files: listed.objects.map(file => ({ id: file.key.slice(10), title: file.customMetadata?.title || file.key.slice(10), artist: 'VNVC BGM', src: '/bgm-media/' + file.key.slice(10), enabled: true, size: file.size })), cursor: listed.truncated ? listed.cursor : null });
+        return json({ defaults, files: listed.objects.filter(file=>!config.deletedSources?.includes('/bgm-media/'+file.key.slice(10))).map(file => ({ id: file.key.slice(10), title: file.customMetadata?.title || file.key.slice(10), artist: 'VNVC BGM', src: '/bgm-media/' + file.key.slice(10), enabled: true, size: file.size })), cursor: listed.truncated ? listed.cursor : null });
+      }
+      if(route.startsWith('/api/admin/bgm/files/') && request.method==='DELETE') {
+        const file=route.slice('/api/admin/bgm/files/'.length);
+        if(!filePattern.test(file))return json({error:'Chỉ được xóa file nhạc đã tải lên.'},400);
+        const src='/bgm-media/'+file,current=await readConfig(env.AUDIO_BUCKET);
+        if(request.headers.get('If-Match')!==current.version)return json({error:'Cấu hình đã thay đổi. Hãy tải lại trước khi xóa.'},409);
+        const used=current.config.playlists.filter(playlist=>playlist.tracks.some(track=>track.src===src));
+        if(used.length)return json({error:'Bài đang được dùng trong playlist: '+used.map(p=>p.name).join(', ')+'. Hãy gỡ bài và xuất bản lại trước khi xóa file.'},409);
+        // Reserve deletion in the same conditional manifest used by publication.
+        // A concurrent publish cannot reference a file being deleted.
+        const config={...current.config,deletedSources:[...new Set([...(current.config.deletedSources||[]),src])]};
+        const saved=await env.AUDIO_BUCKET.put(manifestKey,JSON.stringify(config),{onlyIf:current.object?{etagMatches:current.version.replaceAll('"','')}:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/json'}});
+        if(!saved)return json({error:'Có cập nhật đồng thời. Hãy tải lại trước khi xóa.'},409);
+        await env.AUDIO_BUCKET.delete('bgm-files/'+file);
+        return json({deleted:true,version:saved.httpEtag});
       }
       if (route === '/api/admin/bgm/upload' && request.method === 'POST') {
         const max = 25 * 1024 * 1024;

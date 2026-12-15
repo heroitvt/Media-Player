@@ -1,9 +1,11 @@
+import {uploadAudio} from './audio-upload.js';
 export function mountBgm(root = document) {
 const audioApi = 'https://vnvc-audio.pages.dev';
 const authApi = 'https://lg-video-signage-api.heroit8x.workers.dev';
 const token = localStorage.getItem('lg_admin_jwt');
 const $ = id => root.querySelector('#' + id);
 let config, version, selectedId, library = [], dirty = false, busy = false;
+let uploadController;
 const selected = () => config?.playlists.find(playlist => playlist.id === selectedId);
 function status(text, error = false) { $('status').textContent = text; $('status').dataset.error = String(error); }
 function markDirty() { dirty = true; $('publish').disabled = busy; }
@@ -46,7 +48,19 @@ function renderLibrary() {
   $('library').replaceChildren(...filtered.map(track => {
     const item = node('div', undefined, 'library-item'), name = node('span', track.title);
     const add = button('Thêm', () => { playlist.tracks.push({ id: track.id, title: track.title, artist: track.artist, src: track.src, enabled: true }); markDirty(); renderTracks(); renderLibrary(); });
-    add.disabled = playlist.tracks.some(t => t.src === track.src); if (add.disabled) add.textContent = 'Đã thêm'; item.append(name, add); return item;
+    add.disabled = playlist.tracks.some(t => t.src === track.src); if (add.disabled) add.textContent = 'Đã thêm';
+    const actions=node('div',undefined,'library-actions');actions.append(add);
+    if(track.src.startsWith('/bgm-media/'))actions.append(button('Xóa file',async()=>{
+      if(busy||!confirm(`Xóa vĩnh viễn file “${track.title}” khỏi thư viện? Bài sẽ được gỡ khỏi các playlist chưa xuất bản. Nếu đang dùng trong playlist đã xuất bản, bạn cần gỡ bài và xuất bản lại trước.`))return;
+      setBusy(true);
+      try{
+        const result=await api('/api/admin/bgm/files/'+encodeURIComponent(track.src.slice('/bgm-media/'.length)),{method:'DELETE',headers:{'If-Match':version}});
+        version=result.version;library=library.filter(t=>t.src!==track.src);
+        for(const list of config.playlists){const remaining=list.tracks.filter(t=>t.src!==track.src);if(remaining.length!==list.tracks.length){list.tracks=remaining;markDirty();}}
+        status('Đã xóa file khỏi thư viện.');renderTracks();renderLibrary();
+      }catch(error){status(error.message,true);}finally{setBusy(false);}
+    }));
+    item.append(name,actions);return item;
   }));
 }
 function render() {
@@ -86,16 +100,48 @@ $('publish').onclick = async () => {
   finally { setBusy(false); }
 };
 $('upload').onchange = async event => {
-  const files = [...event.target.files]; if (!files.length || busy) return; setBusy(true);
+  const input=event.currentTarget;const files = [...input.files]; if (!files.length || busy) return;
+  const targetPlaylist=selected();setBusy(true);uploadController=new AbortController();
+  const signal=uploadController.signal,started=Date.now();let completed=0,failed=0;
+  $('upload-progress').hidden=false;$('cancel-upload').disabled=false;
+  const size=bytes=>`${(bytes/1024/1024).toLocaleString('vi',{maximumFractionDigits:1})} MB`;
+  const rows=files.map(file=>{
+    const row=node('div',undefined,'upload-file'),title=node('strong',file.name),detail=node('span','Chờ tải · '+size(file.size)),bar=node('progress');
+    bar.max=100;bar.value=0;bar.setAttribute('aria-label','Tiến trình '+file.name);row.append(title,detail,bar);return{row,detail,bar};
+  });
+  $('upload-files').replaceChildren(...rows.map(item=>item.row));
+  const summary=()=>{ $('upload-summary').textContent=`Đã lưu ${completed}/${files.length} file${failed?` · ${failed} lỗi`:''} · ${Math.floor((Date.now()-started)/1000)} giây`; };
+  summary();const clock=setInterval(summary,1000);
+  $('cancel-upload').onclick=()=>{uploadController?.abort();$('cancel-upload').disabled=true;};
+  $('upload-progress').scrollIntoView({behavior:'smooth',block:'nearest'});
   try {
-    for (const file of files) { status('Đang tải: ' + file.name); const form = new FormData(); form.append('file', file); const { track } = await api('/api/admin/bgm/upload', { method: 'POST', body: form }); library.push(track); selected().tracks.push(track); markDirty(); }
-    status('Đã tải file và thêm vào playlist. Bấm Xuất bản để áp dụng.');
-  } catch (error) { status(error.message, true); }
-  finally { event.target.value = ''; setBusy(false); renderTracks(); renderLibrary(); }
+    for (let index=0;index<files.length;index++) {
+      if(signal.aborted){for(const item of rows.slice(index))item.detail.textContent='Chưa tải · Đã dừng';break;}
+      const file=files[index],item=rows[index];
+      try {
+        if(!/\.(mp3|wav|ogg|m4a|aac)$/i.test(file.name)||!file.size||file.size>25*1024*1024)throw Error('Chọn file audio MP3, WAV, OGG, M4A, AAC từ 1 byte đến 25 MB.');
+        status(`Đang tải file ${index+1}/${files.length}: ${file.name}`);
+        const {track}=await uploadAudio({url:audioApi+'/api/admin/bgm/upload',token,file,signal,onProgress:progress=>{
+          if(progress.phase==='processing'){item.bar.value=100;item.detail.textContent='Đã gửi 100% · Đang chờ máy chủ lưu file…';return;}
+          if(progress.total){const percent=Math.min(100,Math.floor(progress.loaded/progress.total*100));item.bar.value=percent;item.detail.textContent=`${percent}% · ${size(progress.loaded)} / ${size(progress.total)}`;}
+          else{item.bar.removeAttribute('value');item.detail.textContent='Đã gửi '+size(progress.loaded);}
+        }});
+        library.push(track);targetPlaylist.tracks.push(track);markDirty();completed++;item.bar.value=100;item.row.dataset.state='done';item.detail.textContent='Đã lưu thành công · '+size(file.size);
+      } catch(error) {
+        item.row.dataset.state='error';item.detail.textContent=error.message;
+        if(error.name==='AbortError'){for(const next of rows.slice(index+1))next.detail.textContent='Chưa tải · Đã dừng';break;}
+        failed++;if(error.status===401||error.status===403){uploadController.abort();}
+      }
+      summary();
+    }
+    status(`${signal.aborted?'Đã dừng. ':''}Đã lưu ${completed}/${files.length} file${failed?` (${failed} lỗi, xem chi tiết bên dưới)`:''}.${completed?' Bấm Xuất bản để áp dụng playlist.':''}`,failed>0);
+  } finally {
+    clearInterval(clock);summary();uploadController=null;$('cancel-upload').disabled=true;input.value='';setBusy(false);renderTracks();renderLibrary();
+  }
 };
-const beforeUnload = event => { if (dirty) { event.preventDefault(); event.returnValue = ''; } };
+const beforeUnload = event => { if (dirty || uploadController) { event.preventDefault(); event.returnValue = ''; } };
 window.addEventListener('beforeunload', beforeUnload);
 load();
 
-return () => window.removeEventListener('beforeunload', beforeUnload);
+return () => { uploadController?.abort();window.removeEventListener('beforeunload', beforeUnload); };
 }

@@ -8,12 +8,12 @@ const root=path.dirname(fileURLToPath(import.meta.url));
 process.chdir(root);
 await import('./build.mjs');
 const adminAssets=await fs.readdir('pages/admin/dist/assets');
-for(const file of ['pages/admin/dist/admin-shell.js','pages/admin/dist/bgm-admin.js',...adminAssets.filter(name=>/^index-admin-.*\.js$/.test(name)).map(name=>'pages/admin/dist/assets/'+name)]){
+for(const file of ['pages/admin/dist/audio-upload.js','pages/admin/dist/admin-shell.js','pages/admin/dist/bgm-admin.js',...adminAssets.filter(name=>/^index-admin-.*\.js$/.test(name)).map(name=>'pages/admin/dist/assets/'+name)]){
  const syntax=spawnSync(process.execPath,['--check',file],{cwd:root,stdio:'inherit',windowsHide:true});
  if(syntax.error)throw syntax.error;
  assert.equal(syntax.status,0,'Admin JavaScript syntax failed: '+file);
 }
-const bgmTests=spawnSync(process.execPath,['--test','tests/bgm.test.mjs'],{cwd:root,stdio:'inherit',windowsHide:true});
+const bgmTests=spawnSync(process.execPath,['--test','tests/bgm.test.mjs','tests/audio-upload.test.mjs'],{cwd:root,stdio:'inherit',windowsHide:true});
 if(bgmTests.error)throw bgmTests.error;
 assert.equal(bgmTests.status,0,'Scheduled BGM tests failed');
 const readConfig=async file=>JSON.parse((await fs.readFile(file,'utf8')).replace(/^\s*\/\/.*$/gm,''));

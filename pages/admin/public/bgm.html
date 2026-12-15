@@ -5,6 +5,11 @@
   <header><div><a href="/">← Trang quản trị</a><h1>Playlist nhạc nền</h1><p>Dùng chung cho tất cả link audio · Lịch theo giờ Việt Nam (UTC+7)</p></div><div class="actions"><button id="reload">Tải lại</button><button id="publish" class="primary" disabled>Xuất bản thay đổi</button></div></header>
   <p id="status" role="status" aria-live="polite">Đang tải cấu hình…</p>
   <p id="active" class="muted"></p>
+  <section id="upload-progress" class="upload-progress panel" aria-label="Tiến trình tải nhạc" hidden>
+    <div class="section-title"><h2>Tiến trình tải nhạc</h2><button id="cancel-upload" type="button">Dừng tải</button></div>
+    <p id="upload-summary" role="status" aria-live="polite"></p>
+    <div id="upload-files"></div>
+  </section>
   <main id="workspace" hidden>
     <section class="panel playlist-picker" aria-label="Chọn playlist"><div class="section-title"><h2>Các playlist</h2><button id="add-playlist">+ Thêm</button></div><div id="playlists"></div><p class="hint">Playlist theo dịp được phát trong khoảng lịch đã chọn. Hết lịch, hệ thống tự trở về playlist thường ngày.</p></section>
     <section class="panel">

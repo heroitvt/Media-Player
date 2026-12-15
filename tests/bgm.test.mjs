@@ -51,6 +51,25 @@ test('BGM Worker auth, guarded publication, uploads, ranges and concurrent edits
     const a=structuredClone(config),b=structuredClone(config);a.playlists[0].name='Normal A';b.playlists[0].name='Normal B';
     const concurrent=await Promise.all([put(a,next.version),put(b,next.version)]);assert.deepEqual(concurrent.map(r=>r.status).sort(),[200,409]);
     const library=await (await call('/api/admin/bgm/library',{headers:admin})).json();assert.equal(library.defaults.length,54);assert.equal(library.files.length,1);
+    const remove=(etag,headers=admin)=>call('/api/admin/bgm/files/'+track.id,{method:'DELETE',headers:{...headers,'If-Match':etag}});
+    assert.equal((await remove(next.version,{})).status,401);
+    assert.equal((await call('/api/admin/bgm/files/default.mp3',{method:'DELETE',headers:admin})).status,400);
+    let latest=await (await call('/api/bgm')).json();
+    assert.equal((await remove(latest.version)).status,409,'Published tracks cannot be deleted');
+    latest.config.playlists=latest.config.playlists.filter(p=>p.id!=='christmas');
+    let cleared=await (await put(latest.config,latest.version)).json();
+    const race=await Promise.all([remove(cleared.version),put(config,cleared.version)]);
+    assert.equal(race.filter(r=>r.status===200).length,1,'Delete and publish cannot both win');
+    latest=await (await call('/api/bgm')).json();
+    if(latest.config.playlists.some(p=>p.id==='christmas')){
+      latest.config.playlists=latest.config.playlists.filter(p=>p.id!=='christmas');
+      cleared=await (await put(latest.config,latest.version)).json();
+      assert.equal((await remove(cleared.version)).status,200);
+    }
+    const deleted=await (await call('/api/bgm')).json();
+    assert.equal((await call(track.src)).status,404);
+    assert.equal((await put(config,deleted.version)).status,400,'Deleted files cannot be republished');
+    assert.equal((await (await call('/api/admin/bgm/library',{headers:admin})).json()).files.length,0);
     const options=await call('/api/admin/bgm',{method:'OPTIONS',headers:{Origin:'https://admin.test'}});assert.equal(options.headers.get('Access-Control-Allow-Origin'),'https://admin.test');
     const denied=await call('/api/bgm',{headers:{Origin:'https://other.test'}});assert.equal(denied.headers.get('Access-Control-Allow-Origin'),null);
   }finally{await mf.dispose();}

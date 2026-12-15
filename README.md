@@ -81,3 +81,9 @@ npm run deploy:player
 Project thật có Pages Functions. `_worker.js` ở `pages/audio/` là proxy được dựng lại vì chưa lấy được function bundle gốc: nó chuyển `/api/*`, `/media/*` và `/bgm-media/*` sang Worker audio, còn static assets được Pages phục vụ. `_routes.json` giới hạn việc gọi proxy vào ba nhóm đường dẫn này. Khi sửa proxy, kiểm tra request/response và deployment preview trước khi cập nhật production.
 
 Giới hạn autoplay của trình duyệt vẫn áp dụng: trang tự yêu cầu phát khi mở; nếu browser chặn âm thanh, người dùng cần chạm Play một lần.
+
+### Theo dõi tải nhạc và xóa file
+
+- Tải nhiều file có tiến trình byte/% cho từng file, thời gian đã chạy, số file đã lưu và nút Dừng tải. Gửi xong 100% vẫn chờ máy chủ xác nhận lưu; mất tiến triển 60 giây hoặc quá 10 phút sẽ báo lỗi và mở lại thao tác.
+- Nút **Gỡ** chỉ bỏ bài khỏi playlist. **Xóa file** trong thư viện xóa file đã tải lên sau xác nhận; nhạc mặc định không có nút xóa. File còn trong bất kỳ playlist đã xuất bản nào phải được gỡ và xuất bản lại trước.
+- Xóa và xuất bản dùng chung điều kiện ETag trên manifest, giữ dấu file đã xóa để ngăn thao tác đồng thời xuất bản đường dẫn không còn tồn tại.
