@@ -1,9 +1,11 @@
 import fs from 'node:fs/promises';
 import {buildAdminShell} from './admin-shell.mjs';
+import {buildApi} from './build-api.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url));
 await import('./assets.mjs');
+await buildApi();
 const account='dc2d17eb72d3156c8324b3e26a14efaa';
 for(const site of ['admin','audio','video','player']){
  const source=path.join(root,'pages',site,'public');

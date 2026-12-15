@@ -52,5 +52,18 @@ export function createAdminUI(React) {
   },[visited]);
   return h('section',{hidden:!active,'aria-label':'Nhạc nền và lịch phát',className:'bgm-panel'},h('div',{ref:host}));
  }
- return {AdminSidebar,BgmPanel};
+ function PlaylistVideoTitle({item,onChange}){
+  const [editing,setEditing]=React.useState(false),[draft,setDraft]=React.useState('');
+  const original=item.originalTitle||item.videoTitle||item.videoId;
+  const apply=()=>{const title=draft.trim();if(!title)return;onChange({originalTitle:original,displayTitle:title===original?null:title,videoTitle:title});setEditing(false);};
+  return h('div',{className:'playlist-video-name'},
+   editing?h('div',{className:'playlist-name-editor'},
+    h('label',null,'Tên riêng trong playlist',h('input',{autoFocus:true,value:draft,maxLength:200,onChange:event=>setDraft(event.target.value),onKeyDown:event=>{if(event.key==='Enter'){event.preventDefault();apply();}if(event.key==='Escape')setEditing(false);}})),
+    h('div',{className:'playlist-name-actions'},h('button',{type:'button',disabled:!draft.trim(),onClick:apply},'Áp dụng tên'),h('button',{type:'button',onClick:()=>setEditing(false)},'Hủy'))):
+   h(React.Fragment,null,h('div',{className:'playlist-display-title'},item.videoTitle||item.videoId),h('div',{className:'playlist-name-actions'},
+    h('button',{type:'button',onClick:()=>{setDraft(item.videoTitle||original);setEditing(true);}},'Đổi tên trong playlist'),
+    item.displayTitle&&h('button',{type:'button',onClick:()=>onChange({displayTitle:null,videoTitle:original})},'Dùng tên gốc'))),
+   h('small',null,editing?'Chỉ đổi tên trong playlist này. Bấm Lưu & xuất bản để áp dụng.':item.displayTitle?'Tên gốc: '+original:'Tên gốc trong thư viện'));
+ }
+ return {AdminSidebar,BgmPanel,PlaylistVideoTitle};
 }

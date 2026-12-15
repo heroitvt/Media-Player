@@ -14,6 +14,8 @@ pages/*/dist/
 *.aac
 *.partial
 *.sql
+!migrations/*.sql
+workers/api/generated/
 *.sqlite*
 Kiem-tra-production.cmd
 **/.checks/

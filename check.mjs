@@ -8,12 +8,12 @@ const root=path.dirname(fileURLToPath(import.meta.url));
 process.chdir(root);
 await import('./build.mjs');
 const adminAssets=await fs.readdir('pages/admin/dist/assets');
-for(const file of ['pages/admin/dist/audio-upload.js','pages/admin/dist/admin-shell.js','pages/admin/dist/bgm-admin.js',...adminAssets.filter(name=>/^index-admin-.*\.js$/.test(name)).map(name=>'pages/admin/dist/assets/'+name)]){
+for(const file of ['pages/admin/dist/playlist-save.js','pages/admin/dist/audio-upload.js','pages/admin/dist/admin-shell.js','pages/admin/dist/bgm-admin.js',...adminAssets.filter(name=>/^index-admin-.*\.js$/.test(name)).map(name=>'pages/admin/dist/assets/'+name)]){
  const syntax=spawnSync(process.execPath,['--check',file],{cwd:root,stdio:'inherit',windowsHide:true});
  if(syntax.error)throw syntax.error;
  assert.equal(syntax.status,0,'Admin JavaScript syntax failed: '+file);
 }
-const bgmTests=spawnSync(process.execPath,['--test','tests/bgm.test.mjs','tests/audio-upload.test.mjs','tests/video-uploaders.test.mjs'],{cwd:root,stdio:'inherit',windowsHide:true});
+const bgmTests=spawnSync(process.execPath,['--test','tests/bgm.test.mjs','tests/audio-upload.test.mjs','tests/video-uploaders.test.mjs','tests/playlist-titles.test.mjs'],{cwd:root,stdio:'inherit',windowsHide:true});
 if(bgmTests.error)throw bgmTests.error;
 assert.equal(bgmTests.status,0,'Scheduled BGM tests failed');
 const readConfig=async file=>JSON.parse((await fs.readFile(file,'utf8')).replace(/^\s*\/\/.*$/gm,''));
@@ -66,7 +66,7 @@ for(const worker of ['api','audio']){
 for(const worker of ['api','audio']){
  const config=worker==='api'?api:audio;
  const map=JSON.parse(await fs.readFile(path.join(root,'.checks',worker,path.basename(config.main)+'.map'),'utf8'));
- assert.ok(map.sourcesContent?.some(source=>typeof source==='string'&&source.includes("import { Hono } from 'hono'")),`Original source missing from ${worker} source map`);
+ assert.ok(map.sourcesContent?.some(source=>typeof source==='string'&&(worker==='api'?source.includes('registerVideoUploads')&&source.includes('app.post("/api/auth/login"'):source.includes("import { Hono } from 'hono'"))),`Original source missing from ${worker} source map`);
 }
 await fs.writeFile('.checks/verification.json',JSON.stringify({checkedAt:new Date().toISOString(),productionTargets:6,workersDryRun:2,localReferences:false,proxyChecks:true,sourceMaps:true,deployed:false},null,2));
 console.log('Production configuration, frontend URLs, Pages proxy and Worker dry-runs passed. Nothing deployed.');

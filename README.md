@@ -93,3 +93,10 @@ Nút **Lưu & áp dụng thay đổi** lưu toàn bộ cấu hình nhạc nền.
 ### Người tải video
 
 Thư viện video hiển thị tên tài khoản dưới tên mỗi video. API entry `workers/api/entry.js` bổ sung `uploaded_by_username` vào danh sách đã xác thực, tra theo `videos.uploaded_by` với tài khoản hiện tại. Video thiếu thông tin hoặc tài khoản không còn tồn tại trả `null` và giao diện ghi “Không xác định”. Không cập nhật dữ liệu lịch sử hay quyền đổi tên/xóa video.
+
+### Tên riêng của video trong playlist
+
+- Thư viện và kho R2 không cho đổi tên video gốc; PATCH /api/videos/:id trả 405. Trong Playlist & Lịch phát, chọn Đổi tên trong playlist → Áp dụng tên → Lưu & xuất bản. Dùng tên gốc xóa tên riêng.
+- `playlist_items.display_title` lưu tên theo từng mục, kể cả khi một video xuất hiện nhiều lần. Bản xuất bản, phát mặc định và sao chép playlist đều giữ tên riêng; tên trống dùng lại `videos.title`.
+- Trước lần triển khai đầu cần chạy `migrations/20261215_playlist_item_titles.sql` trên D1 (chỉ bổ sung cột nullable, không đổi dữ liệu video). Cột này đã được áp dụng cho production ngày 15/12/2026.
+- `build-api.mjs` tạo Worker trong `workers/api/generated/` từ bundle phục hồi với các vị trí sửa được kiểm tra; bộ gốc giữ nguyên. Source map của phần này trỏ về mã JavaScript đã điều chỉnh và handler lưu playlist. Không sửa trực tiếp thư mục generated.
