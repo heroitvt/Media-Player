@@ -59,12 +59,10 @@ function renderLibrary() {
   $('library').replaceChildren(...filtered.map(track => {
     const item = node('div', undefined, 'library-item'), name = node('div', undefined, 'library-track');
     name.append(node('strong',track.title,'library-title'));
-    if(track.src.startsWith('/bgm-media/')){
-      const current=draftUsage.get(track.src)||[],saved=savedUsage.get(track.src)||[];
-      const note=node('p',current.length?'Có trong: '+current.map(list=>list.name).join(' · '):'Chưa có trong playlist nào','library-usage');
-      note.dataset.state=current.length?'used':'unused';name.append(note);
-      if(JSON.stringify(current)!==JSON.stringify(saved))name.append(node('p','Chưa lưu thay đổi · Hiện đã lưu: '+(saved.length?saved.map(list=>list.name).join(' · '):'chưa có trong playlist nào'),'library-usage-draft'));
-    }
+    const current=draftUsage.get(track.src)||[],saved=savedUsage.get(track.src)||[];
+    const note=node('p',current.length?'Có trong: '+current.map(list=>list.name).join(' · '):'Chưa có trong playlist nào','library-usage');
+    note.dataset.state=current.length?'used':'unused';name.append(note);
+    if(JSON.stringify(current)!==JSON.stringify(saved))name.append(node('p','Chưa lưu thay đổi · Hiện đã lưu: '+(saved.length?saved.map(list=>list.name).join(' · '):'chưa có trong playlist nào'),'library-usage-draft'));
     const add = button('Thêm', () => { playlist.tracks.push({ id: track.id, title: track.title, artist: track.artist, src: track.src, enabled: true }); markDirty(); renderTracks(); renderLibrary(); });
     add.disabled = playlist.tracks.some(t => t.src === track.src); if (add.disabled) add.textContent = 'Đã thêm';
     const actions=node('div',undefined,'library-actions');actions.append(add);
