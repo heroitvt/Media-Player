@@ -103,19 +103,28 @@ async function load() {
 }
 $('reload').onclick = load;
 $('add-playlist').onclick = () => { const playlist = { id: crypto.randomUUID(), name: 'Playlist mới', enabled: true, priority: 10, schedule: { startsAt: '', endsAt: '' }, tracks: [] }; config.playlists.push(playlist); selectedId = playlist.id; markDirty(); render(); $('playlist-name').focus(); };
-$('delete-playlist').onclick = async () => {
+let deleteConfirmation = null;
+$('delete-playlist').onclick = () => {
   if (selectedId === config.fallbackId || busy) return;
   const playlist = selected(), name = playlist.name;
   const deleteFiles = $('delete-playlist-files').checked;
   const candidates = deleteFiles ? [...new Set(playlist.tracks.filter(track => track.src.startsWith('/bgm-media/')).map(track => track.src))].filter(src => !config.playlists.some(list => list.id !== selectedId && list.tracks.some(track => track.src === src))) : [];
-  const prompt = deleteFiles
-    ? `Xóa playlist “${name}” khỏi bản chỉnh sửa${candidates.length ? ` và xóa vĩnh viễn ${candidates.length} file nhạc đã tải lên chỉ dùng trong playlist này` : ' (không có file tải lên nào chỉ thuộc playlist này để xóa)' }? Các bài mặc định và file đang dùng ở playlist khác sẽ được giữ nguyên. Thao tác xóa file không thể hoàn tác.`
-    : `Xóa playlist “${name}” khỏi bản chỉnh sửa? File nhạc trong thư viện vẫn được giữ.`;
-  if (!confirm(prompt)) return;
-  config.playlists = config.playlists.filter(p => p.id !== selectedId);
-  if (deleteFiles) pendingPlaylistFileDeletes.push(...candidates);
-  selectedId = config.fallbackId; markDirty(); render();
-  status(`Đã gỡ playlist “${name}” khỏi bản chỉnh sửa.${candidates.length ? ' File sẽ bị xóa sau khi lưu & áp dụng cấu hình.' : ''} Bấm Lưu & áp dụng thay đổi để hoàn tất.`);
+  deleteConfirmation = { id: selectedId, name, deleteFiles, candidates };
+  $('delete-playlist-confirm-text').textContent = deleteFiles
+    ? `Xóa playlist “${name}” khỏi cấu hình đang chỉnh sửa${candidates.length ? ` và xóa vĩnh viễn ${candidates.length} file nhạc chỉ dùng trong playlist này` : ' (không có file tải lên riêng để xóa)'}. File nhạc mặc định và file được playlist khác dùng sẽ được giữ nguyên. Xóa file không thể hoàn tác.`
+    : `Gỡ playlist “${name}” khỏi cấu hình đang chỉnh sửa? File nhạc trong thư viện vẫn được giữ.`;
+  $('delete-playlist-confirm').hidden = false;
+  $('confirm-delete-playlist').focus();
+};
+$('cancel-delete-playlist').onclick = () => { deleteConfirmation = null; $('delete-playlist-confirm').hidden = true; };
+$('confirm-delete-playlist').onclick = () => {
+  const pending = deleteConfirmation;
+  if (!pending || pending.id !== selectedId || busy) { $('delete-playlist-confirm').hidden = true; return; }
+  config.playlists = config.playlists.filter(p => p.id !== pending.id);
+  if (pending.deleteFiles) pendingPlaylistFileDeletes.push(...pending.candidates);
+  selectedId = config.fallbackId; deleteConfirmation = null; $('delete-playlist-confirm').hidden = true;
+  markDirty(); render();
+  status(`Đã gỡ playlist “${pending.name}” khỏi bản chỉnh sửa.${pending.candidates.length ? ' File sẽ bị xóa sau khi lưu & áp dụng cấu hình.' : ''} Bấm Lưu & áp dụng thay đổi để hoàn tất.`);
 };
 $('playlist-name').oninput = event => { selected().name = event.target.value; markDirty(); renderPlaylists(); renderLibrary(); };
 $('playlist-enabled').onchange = event => { selected().enabled = event.target.checked; markDirty(); renderPlaylists(); };

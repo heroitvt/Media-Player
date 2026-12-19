@@ -16,6 +16,7 @@
     <section class="panel">
       <div class="section-title"><h2>Thiết lập playlist</h2><button id="delete-playlist" class="danger">Xóa playlist</button></div>
       <label class="check" id="delete-files-option"><input type="checkbox" id="delete-playlist-files">Đồng thời xóa file nhạc đã tải lên chỉ dùng trong playlist này (không thể hoàn tác)</label>
+      <div id="delete-playlist-confirm" class="hint" hidden><p id="delete-playlist-confirm-text"></p><button id="confirm-delete-playlist" class="danger" type="button">Xác nhận xóa playlist</button> <button id="cancel-delete-playlist" type="button">Hủy</button></div>
       <div class="form-grid"><label>Tên playlist<input id="playlist-name" maxlength="120"></label><label class="check"><input type="checkbox" id="playlist-enabled">Bật playlist</label></div>
       <p id="fallback-note" class="hint" hidden>Playlist thường ngày được dùng khi không có lịch theo dịp đang có hiệu lực. Luôn cần ít nhất một bài đang bật.</p>
       <div id="schedule-fields" class="form-grid"><label>Bắt đầu (giờ Việt Nam)<input id="starts-at" type="datetime-local"></label><label>Kết thúc (giờ Việt Nam)<input id="ends-at" type="datetime-local"></label><label>Ưu tiên khi trùng lịch (0–100)<input id="priority" type="number" min="0" max="100" step="1"></label></div>
