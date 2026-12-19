@@ -4,7 +4,7 @@ const audioApi = 'https://vnvc-audio.pages.dev';
 const authApi = 'https://lg-video-signage-api.heroit8x.workers.dev';
 const token = localStorage.getItem('lg_admin_jwt');
 const $ = id => root.querySelector('#' + id);
-let config, version, selectedId, library = [], dirty = false, busy = false;
+let config, version, selectedId, library = [], dirty = false, busy = false, pendingPlaylistFileDeletes = [];
 let savedConfig;
 let uploadController;
 const selected = () => config?.playlists.find(playlist => playlist.id === selectedId);
@@ -82,7 +82,7 @@ function renderLibrary() {
 function render() {
   const playlist = selected(), fallback = playlist.id === config.fallbackId;
   renderPlaylists(); $('playlist-name').value = playlist.name; $('playlist-enabled').checked = playlist.enabled; $('playlist-enabled').disabled = fallback;
-  $('delete-playlist').disabled = fallback; $('fallback-note').hidden = !fallback; $('schedule-fields').hidden = fallback;
+  $('delete-playlist').disabled = fallback; $('fallback-note').hidden = !fallback; $('schedule-fields').hidden = fallback; $('delete-files-option').hidden = fallback; $('delete-playlist-files').checked = false;
   $('starts-at').value = localTime(playlist.schedule?.startsAt); $('ends-at').value = localTime(playlist.schedule?.endsAt); $('priority').value = playlist.priority;
   renderTracks(); renderLibrary();
 }
@@ -96,14 +96,27 @@ async function load() {
     const data = await api('/api/admin/bgm'); config = data.config; savedConfig=structuredClone(config); version = data.version; selectedId = config.playlists.some(p => p.id === selectedId) ? selectedId : config.fallbackId;
     library = []; let cursor = null;
     do { const result = await api('/api/admin/bgm/library' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : '')); if (!cursor) library.push(...result.defaults); library.push(...result.files); cursor = result.cursor; } while (cursor);
-    dirty = false; $('workspace').hidden = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name;
+    dirty = false; pendingPlaylistFileDeletes = []; $('workspace').hidden = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name;
     status('Đã tải cấu hình. Mọi thay đổi chỉ có hiệu lực sau khi bấm Lưu & áp dụng thay đổi.'); render();
   } catch (error) { status(error.message, true); }
   finally { setBusy(false); }
 }
 $('reload').onclick = load;
 $('add-playlist').onclick = () => { const playlist = { id: crypto.randomUUID(), name: 'Playlist mới', enabled: true, priority: 10, schedule: { startsAt: '', endsAt: '' }, tracks: [] }; config.playlists.push(playlist); selectedId = playlist.id; markDirty(); render(); $('playlist-name').focus(); };
-$('delete-playlist').onclick = () => { if (selectedId === config.fallbackId) return; const name=selected().name; config.playlists = config.playlists.filter(p => p.id !== selectedId); selectedId = config.fallbackId; markDirty(); render(); status(`Đã gỡ playlist “${name}” khỏi bản chỉnh sửa. Bấm Lưu & áp dụng thay đổi để lưu việc xóa này. Cấu hình đang áp dụng chưa thay đổi.`); };
+$('delete-playlist').onclick = async () => {
+  if (selectedId === config.fallbackId || busy) return;
+  const playlist = selected(), name = playlist.name;
+  const deleteFiles = $('delete-playlist-files').checked;
+  const candidates = deleteFiles ? [...new Set(playlist.tracks.filter(track => track.src.startsWith('/bgm-media/')).map(track => track.src))].filter(src => !config.playlists.some(list => list.id !== selectedId && list.tracks.some(track => track.src === src))) : [];
+  const prompt = deleteFiles
+    ? `Xóa playlist “${name}” khỏi bản chỉnh sửa${candidates.length ? ` và xóa vĩnh viễn ${candidates.length} file nhạc đã tải lên chỉ dùng trong playlist này` : ' (không có file tải lên nào chỉ thuộc playlist này để xóa)' }? Các bài mặc định và file đang dùng ở playlist khác sẽ được giữ nguyên. Thao tác xóa file không thể hoàn tác.`
+    : `Xóa playlist “${name}” khỏi bản chỉnh sửa? File nhạc trong thư viện vẫn được giữ.`;
+  if (!confirm(prompt)) return;
+  config.playlists = config.playlists.filter(p => p.id !== selectedId);
+  if (deleteFiles) pendingPlaylistFileDeletes.push(...candidates);
+  selectedId = config.fallbackId; markDirty(); render();
+  status(`Đã gỡ playlist “${name}” khỏi bản chỉnh sửa.${candidates.length ? ' File sẽ bị xóa sau khi lưu & áp dụng cấu hình.' : ''} Bấm Lưu & áp dụng thay đổi để hoàn tất.`);
+};
 $('playlist-name').oninput = event => { selected().name = event.target.value; markDirty(); renderPlaylists(); renderLibrary(); };
 $('playlist-enabled').onchange = event => { selected().enabled = event.target.checked; markDirty(); renderPlaylists(); };
 for (const [id, key] of [['starts-at', 'startsAt'], ['ends-at', 'endsAt']]) $(id).onchange = event => { selected().schedule[key] = utcTime(event.target.value); markDirty(); };
@@ -111,7 +124,20 @@ $('priority').onchange = event => { selected().priority = Number(event.target.va
 $('search').oninput = renderLibrary;
 $('publish').onclick = async () => {
   if (!dirty || busy) return; setBusy(true);
-  try { const data = await api('/api/admin/bgm', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': version }, body: JSON.stringify(config) }); version = data.version; savedConfig=structuredClone(config); dirty = false; renderLibrary(); $('active').textContent = 'Đang áp dụng: ' + data.active.name; status('Đã lưu và áp dụng toàn bộ cấu hình playlist. Player đang mở nhận thay đổi trong tối đa 2 phút; chuyển lịch tự động theo giờ Việt Nam.'); }
+  try {
+    const data = await api('/api/admin/bgm', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': version }, body: JSON.stringify(config) });
+    version = data.version; savedConfig=structuredClone(config); dirty = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name;
+    const deleted = [];
+    for (const src of pendingPlaylistFileDeletes) {
+      try {
+        const result = await api('/api/admin/bgm/files/'+encodeURIComponent(src.slice('/bgm-media/'.length)),{method:'DELETE',headers:{'If-Match':version}});
+        version=result.version; deleted.push(src); library=library.filter(track=>track.src!==src);
+      } catch (error) { status(`Playlist đã được lưu, nhưng file chưa xóa: ${error.message} Hãy tải lại cấu hình rồi xóa file trong thư viện.`,true); break; }
+    }
+    pendingPlaylistFileDeletes=pendingPlaylistFileDeletes.filter(src=>!deleted.includes(src));
+    renderLibrary();
+    if (!pendingPlaylistFileDeletes.length) status(`Đã lưu và áp dụng cấu hình playlist${deleted.length?`; đã xóa ${deleted.length} file nhạc`:''}. Player đang mở nhận thay đổi trong tối đa 2 phút; chuyển lịch tự động theo giờ Việt Nam.`);
+  }
   catch (error) { status(error.message, true); }
   finally { setBusy(false); }
 };
