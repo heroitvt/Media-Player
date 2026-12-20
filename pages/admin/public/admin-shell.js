@@ -21,7 +21,7 @@ export function createAdminUI(React) {
  const chevron = () => h('span',{className:'sidebar-chevron','aria-hidden':true},icon('chevron'));
  const groups = [
   ['VIDEO',[['videos','Thư viện video','videos'],['playlists','Playlist video','playlists']]],
-  ['ÂM THANH',[['bgm','Nhạc nền','bgm',true],['audio','Quảng cáo audio','audio',true]]],
+  ['AUDIO',[['bgm','Nhạc nền','bgm',true],['audio','Quảng cáo audio','audio',true]]],
   ['HỆ THỐNG',[['drive','Kho lưu trữ','drive'],['users','Tài khoản','users',true]]]
  ];
  function AdminSidebar({open,active,user,isAdmin,onNavigate,onPassword,onLogout}) {
