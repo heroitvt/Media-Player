@@ -2,28 +2,33 @@
 <html lang="vi">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Playlist nhạc nền — VNVC</title><link rel="stylesheet" href="/bgm-admin.css"><script type="module" src="/bgm-entry.js"></script></head>
 <body>
-  <header><div><a href="/">← Trang quản trị</a><h1>Playlist nhạc nền</h1><p>Dùng chung cho tất cả link audio · Lịch theo giờ Việt Nam (UTC+7)</p></div><div class="actions"><button id="reload">Tải lại</button><button id="publish" class="primary" disabled>Lưu & áp dụng thay đổi</button></div></header>
+  <header><div><span class="eyebrow">ÂM THANH</span><h1>Nhạc nền</h1><p>Toàn bộ link audio · Giờ Việt Nam (UTC+7)</p></div><button id="reload" type="button">Tải lại</button></header>
+  <nav class="view-tabs" aria-label="Quản lý nhạc nền"><button type="button" data-bgm-view="playlists" aria-current="page">Playlist</button><button type="button" data-bgm-view="schedule">Lịch phát</button><button type="button" data-bgm-view="library">Thư viện nhạc</button></nav>
+  <p id="active" class="active-summary"></p>
   <p id="status" role="status" aria-live="polite">Đang tải cấu hình…</p>
-  <p id="save-state" class="hint" role="status" aria-live="polite">Lưu & áp dụng thay đổi lưu toàn bộ cấu hình: các playlist, bài nhạc và lịch phát.</p>
-  <p id="active" class="muted"></p>
   <section id="upload-progress" class="upload-progress panel" aria-label="Tiến trình tải nhạc" hidden>
     <div class="section-title"><h2>Tiến trình tải nhạc</h2><button id="cancel-upload" type="button">Dừng tải</button></div>
     <p id="upload-summary" role="status" aria-live="polite"></p>
     <div id="upload-files"></div>
   </section>
   <main id="workspace" hidden>
-    <section class="panel playlist-picker" aria-label="Chọn playlist"><div class="section-title"><h2>Các playlist</h2><button id="add-playlist">+ Thêm</button></div><div id="playlists"></div><p class="hint">Playlist theo dịp được phát trong khoảng lịch đã chọn. Hết lịch, hệ thống tự trở về playlist thường ngày.</p></section>
-    <section class="panel">
-      <div class="section-title"><h2>Thiết lập playlist</h2><button id="delete-playlist" class="danger">Xóa playlist</button></div>
-      <label class="check" id="delete-files-option"><input type="checkbox" id="delete-playlist-files">Đồng thời xóa file nhạc đã tải lên chỉ dùng trong playlist này (không thể hoàn tác)</label>
-      <div id="delete-playlist-confirm" class="hint" hidden><p id="delete-playlist-confirm-text"></p><button id="confirm-delete-playlist" class="danger" type="button">Xác nhận xóa playlist</button> <button id="cancel-delete-playlist" type="button">Hủy</button></div>
+    <section data-bgm-page="playlists" class="playlist-picker" aria-label="Chọn playlist"><div class="section-title"><div><h2>Playlist của bạn</h2><p class="muted">Chọn một playlist để sắp xếp và chỉnh sửa bài nhạc.</p></div><button id="add-playlist" class="primary">+ Tạo playlist</button></div><div id="playlists"></div></section>
+    <section data-bgm-page="playlists" id="playlist-editor" class="panel" hidden>
+      <div class="section-title"><div><span class="eyebrow">ĐANG CHỈNH SỬA</span><h2 id="editor-name">Nội dung playlist</h2></div><button id="close-editor" type="button">Đóng chỉnh sửa</button></div>
       <div class="form-grid"><label>Tên playlist<input id="playlist-name" maxlength="120"></label><label class="check"><input type="checkbox" id="playlist-enabled">Bật playlist</label></div>
-      <p id="fallback-note" class="hint" hidden>Playlist thường ngày được dùng khi không có lịch theo dịp đang có hiệu lực. Luôn cần ít nhất một bài đang bật.</p>
-      <div id="schedule-fields" class="form-grid"><label>Bắt đầu (giờ Việt Nam)<input id="starts-at" type="datetime-local"></label><label>Kết thúc (giờ Việt Nam)<input id="ends-at" type="datetime-local"></label><label>Ưu tiên khi trùng lịch (0–100)<input id="priority" type="number" min="0" max="100" step="1"></label></div>
-      <p class="hint">Ví dụ: tạo “Giáng sinh”, chọn ngày bắt đầu/kết thúc và thêm các bài Noel. Lịch kết thúc không bao gồm thời điểm đã chọn. Nếu trùng lịch, playlist có ưu tiên cao hơn được phát trước.</p>
-      <h2>Thứ tự phát <span id="track-count"></span></h2><div class="table-wrap"><table><thead><tr><th>Bật</th><th>Bài nhạc / Nghệ sĩ</th><th>Thứ tự</th><th></th></tr></thead><tbody id="tracks"></tbody></table></div>
-      <p id="empty-tracks" class="hint" hidden>Chưa có bài nhạc. Chọn từ thư viện bên dưới hoặc tải file lên.</p>
-      <section class="library"><div class="section-title"><h2>Thư viện nhạc</h2><label class="upload">Tải nhạc lên<input id="upload" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac" multiple></label></div><p class="hint">MP3, WAV, OGG, M4A, AAC · tối đa 25 MB/file. Tải file chưa tự áp dụng thay đổi playlist. Mỗi bài trong thư viện, gồm cả nhạc mặc định, có ghi chú các playlist đang chứa bài đó.</p><input id="search" type="search" placeholder="Tìm bài trong thư viện" aria-label="Tìm bài trong thư viện"><div id="library"></div></section>
+      <p id="fallback-note" class="hint" hidden>Nhạc thường ngày dùng khi không có lịch theo dịp phù hợp. Luôn cần ít nhất một bài đang bật.</p>
+      <div class="track-toolbar section-title"><h2>Bài nhạc <span id="track-count"></span></h2><button id="choose-tracks" type="button">+ Thêm từ thư viện</button></div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Bật</th><th scope="col">Bài nhạc / Nghệ sĩ</th><th scope="col">Thứ tự</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr></thead><tbody id="tracks"></tbody></table></div>
+      <p id="empty-tracks" class="hint" hidden>Chưa có bài nhạc. Thêm từ thư viện hoặc tải nhạc vào playlist này.</p>
+      <details class="delete-options"><summary>Tùy chọn xóa playlist</summary><p class="hint">Gỡ playlist khỏi cấu hình. Bạn có thể chọn xóa thêm file chỉ dùng trong playlist này.</p>
+      <label class="check" id="delete-files-option"><input type="checkbox" id="delete-playlist-files">Đồng thời xóa vĩnh viễn file tải lên chỉ dùng trong playlist này</label><button id="delete-playlist" class="danger">Xóa playlist</button>
+      <div id="delete-playlist-confirm" class="hint" hidden><p id="delete-playlist-confirm-text"></p><button id="confirm-delete-playlist" class="danger" type="button">Xác nhận xóa playlist</button> <button id="cancel-delete-playlist" type="button">Hủy</button></div>
+      </details>
     </section>
+    <section data-bgm-page="schedule" hidden><div class="section-title"><div><h2>Lịch phát theo dịp</h2><p class="muted">Lịch áp dụng cho cả playlist. Khi trùng lịch, ưu tiên cao hơn được xét trước.</p></div></div><p id="schedule-draft" class="draft-note" hidden>Bảng bên dưới có thay đổi chưa áp dụng.</p><div class="panel schedule-table"><table><thead><tr><th scope="col">Playlist</th><th scope="col">Bắt đầu / Kết thúc</th><th scope="col">Ưu tiên</th><th scope="col">Trạng thái lịch</th><th scope="col"><span class="sr-only">Thao tác</span></th></tr></thead><tbody id="schedules"></tbody></table><p id="empty-schedules" class="hint" hidden>Chưa có playlist theo dịp. Tạo playlist mới để đặt lịch.</p></div><p id="schedule-fallback" class="hint"></p>
+      <section class="panel schedule-edit" id="schedule-editor" hidden><div class="section-title"><h2 id="schedule-name">Chỉnh sửa lịch</h2><button id="close-schedule" type="button">Đóng</button></div><div id="schedule-fields" class="form-grid"><label>Bắt đầu (giờ Việt Nam)<input id="starts-at" type="datetime-local"></label><label>Kết thúc (giờ Việt Nam)<input id="ends-at" type="datetime-local"></label><label>Ưu tiên khi trùng lịch (0–100)<input id="priority" type="number" min="0" max="100" step="1"></label></div><p class="hint">Thời điểm kết thúc không nằm trong lịch phát. Lưu & áp dụng thay đổi sẽ lưu toàn bộ cấu hình nhạc nền.</p></section>
+    </section>
+    <section data-bgm-page="library" hidden><div class="section-title"><div><h2>Thư viện nhạc</h2><p class="muted">Chọn playlist đích trước khi thêm bài hoặc tải nhạc.</p></div><button id="return-playlist" type="button">Về playlist đang chọn</button></div><div class="panel library-toolbar"><label>Thêm nhạc vào playlist<select id="library-target" aria-label="Playlist nhận bài nhạc"></select></label><button id="upload-trigger" type="button">↑ Tải nhạc vào playlist</button><input id="upload" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac" multiple hidden><p class="hint">MP3, WAV, OGG, M4A, AAC · tối đa 25 MB/file. Upload thêm bài vào playlist đích; cần lưu cấu hình để áp dụng.</p></div><div class="library-search"><input id="search" type="search" placeholder="Tìm tên bài hoặc nghệ sĩ…" aria-label="Tìm bài trong thư viện"><label>Nguồn nhạc<select id="library-source"><option value="all">Tất cả</option><option value="default">Nhạc mặc định</option><option value="uploaded">Nhạc tải lên</option></select></label></div><p id="library-count" class="muted"></p><div id="library"></div><p id="empty-library" class="panel muted" hidden>Không có bài nhạc phù hợp.</p></section>
   </main>
+  <footer class="save-bar"><div><strong id="save-state" role="status" aria-live="polite">Đang tải cấu hình…</strong><span>Playlist, bài nhạc và lịch phát được lưu cùng nhau.</span></div><button id="publish" class="primary" disabled>Lưu & áp dụng thay đổi</button></footer>
 </body></html>

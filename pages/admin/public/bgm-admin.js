@@ -1,4 +1,5 @@
 import {uploadAudio} from './audio-upload.js';
+import {createBgmViews} from './bgm-views.js';
 export function mountBgm(root = document) {
 const audioApi = 'https://vnvc-audio.pages.dev';
 const authApi = 'https://lg-video-signage-api.heroit8x.workers.dev';
@@ -7,11 +8,12 @@ const $ = id => root.querySelector('#' + id);
 let config, version, selectedId, library = [], dirty = false, busy = false, pendingPlaylistFileDeletes = [];
 let savedConfig;
 let uploadController;
+let views;
 const selected = () => config?.playlists.find(playlist => playlist.id === selectedId);
 function status(text, error = false) { $('status').textContent = text; $('status').dataset.error = String(error); }
-function updateSaveState() { const text=dirty?'Có thay đổi chưa lưu. Lưu & áp dụng thay đổi sẽ lưu toàn bộ cấu hình playlist, bài nhạc và lịch phát.':'Toàn bộ cấu hình playlist đã được lưu. Chọn playlist để chỉnh sửa; chỉ có thay đổi mới cần lưu lại.'; if($('save-state').textContent!==text)$('save-state').textContent=text; }
-function markDirty() { dirty = true; $('publish').disabled = busy; updateSaveState(); }
-function setBusy(value) { busy = value; $('workspace').inert = value; $('publish').disabled = value || !dirty; $('reload').disabled = value; $('upload').disabled = value; $('add-playlist').disabled = value; if(config)updateSaveState(); }
+function updateSaveState() { const text=dirty?'Có thay đổi chưa lưu trong Nhạc nền':'Toàn bộ cấu hình nhạc nền đã được lưu'; if($('save-state').textContent!==text)$('save-state').textContent=text; }
+function markDirty() { dirty = true; $('publish').disabled = busy; updateSaveState(); views?.refresh(); }
+function setBusy(value) { busy = value; $('workspace').inert = value; $('publish').disabled = value || !dirty; $('reload').disabled = value; $('upload').disabled = value; $('add-playlist').disabled = value; if(config){updateSaveState();views?.refresh();} }
 function node(tag, text, className) { const item = document.createElement(tag); if (text !== undefined) item.textContent = text; if (className) item.className = className; return item; }
 function button(text, action) { const element = node('button', text); element.type = 'button'; element.addEventListener('click', action); return element; }
 async function api(path, options = {}) {
@@ -23,11 +25,7 @@ async function api(path, options = {}) {
 const localTime = value => value ? new Date(Date.parse(value) + 7 * 3600000).toISOString().slice(0, 16) : '';
 const utcTime = value => value ? new Date(value + '+07:00').toISOString() : '';
 function renderPlaylists() {
-  $('playlists').replaceChildren(...config.playlists.map(playlist => {
-    const fallback = playlist.id === config.fallbackId;
-    const item = button(`${playlist.name}${fallback ? ' · Thường ngày' : ''}${!playlist.enabled ? ' · Tắt' : ''}`, () => { selectedId = playlist.id; render(); });
-    item.setAttribute('aria-pressed', String(playlist.id === selectedId)); return item;
-  }));
+  views?.refresh();
 }
 function renderTracks() {
   const playlist = selected();
@@ -36,8 +34,11 @@ function renderTracks() {
   $('tracks').replaceChildren(...playlist.tracks.map((track, index) => {
     const row = node('tr'), enabledCell = node('td'), nameCell = node('td'), orderCell = node('td'), removeCell = node('td');
     const enabled = node('input'); enabled.type = 'checkbox'; enabled.checked = track.enabled; enabled.setAttribute('aria-label', 'Bật ' + track.title); enabled.onchange = () => { track.enabled = enabled.checked; markDirty(); }; enabledCell.append(enabled);
-    const title = node('input'); title.type = 'text'; title.value = track.title; title.maxLength = 200; title.setAttribute('aria-label', 'Tên bài ' + (index + 1)); title.oninput = () => { track.title = title.value; markDirty(); };
-    const artist = node('input'); artist.type = 'text'; artist.value = track.artist; artist.maxLength = 200; artist.setAttribute('aria-label', 'Nghệ sĩ bài ' + (index + 1)); artist.oninput = () => { track.artist = artist.value; markDirty(); }; nameCell.className = 'track-title'; nameCell.append(title, artist);
+    const display = node('div', undefined, 'track-display'), titleText = node('strong',track.title), artistText = node('span',track.artist,'muted'); display.append(titleText,artistText);
+    const fields = node('div',undefined,'track-fields'); fields.hidden = true;
+    const title = node('input'); title.type = 'text'; title.value = track.title; title.maxLength = 200; title.setAttribute('aria-label', 'Tên bài ' + (index + 1)); title.oninput = () => { track.title = title.value; titleText.textContent=track.title;markDirty(); };
+    const artist = node('input'); artist.type = 'text'; artist.value = track.artist; artist.maxLength = 200; artist.setAttribute('aria-label', 'Nghệ sĩ bài ' + (index + 1)); artist.oninput = () => { track.artist = artist.value; artistText.textContent=track.artist;markDirty(); };
+    const edit=button('Sửa',()=>{fields.hidden=!fields.hidden;display.hidden=!fields.hidden;edit.textContent=fields.hidden?'Sửa':'Xong';if(!fields.hidden)title.focus();}); edit.setAttribute('aria-label','Sửa thông tin bài '+(index+1));fields.append(title,artist); nameCell.className = 'track-title'; nameCell.append(display,fields,edit);
     for (const [label, offset] of [['↑', -1], ['↓', 1]]) { const move = button(label, () => { const other = index + offset; [playlist.tracks[index], playlist.tracks[other]] = [playlist.tracks[other], playlist.tracks[index]]; markDirty(); renderTracks(); }); move.disabled = index + offset < 0 || index + offset >= playlist.tracks.length; move.setAttribute('aria-label', `${label === '↑' ? 'Đưa lên' : 'Đưa xuống'} bài ${index + 1}`); orderCell.append(move); }
     removeCell.append(button('Gỡ', () => { playlist.tracks.splice(index, 1); markDirty(); renderTracks(); renderLibrary(); }));
     row.append(enabledCell, nameCell, orderCell, removeCell); return row;
@@ -55,7 +56,10 @@ function renderLibrary() {
     return map;
   };
   const draftUsage=usageMap(config),savedUsage=usageMap(savedConfig);
-  const filtered = library.filter(track => (track.title + ' ' + track.artist).toLocaleLowerCase('vi').includes(query));
+  const source = $('library-source').value;
+  const filtered = library.filter(track => (track.title + ' ' + track.artist).toLocaleLowerCase('vi').includes(query) && (source==='all'||track.src.startsWith('/bgm-media/')===(source==='uploaded')));
+  $('library-count').textContent = `${filtered.length} / ${library.length} bài nhạc · Đích: ${playlist.name}`;
+  $('empty-library').hidden=filtered.length!==0;
   $('library').replaceChildren(...filtered.map(track => {
     const item = node('div', undefined, 'library-item'), name = node('div', undefined, 'library-track');
     name.append(node('strong',track.title,'library-title'));
@@ -76,6 +80,7 @@ function renderLibrary() {
         status('Đã xóa file khỏi thư viện.');renderTracks();renderLibrary();
       }catch(error){status(error.message,true);}finally{setBusy(false);}
     }));
+    if(actions.children.length>1){const remove=actions.lastElementChild,more=node('details',undefined,'file-options'),summary=node('summary','Tùy chọn');more.append(summary,remove);actions.append(more);}
     item.append(name,actions);return item;
   }));
 }
@@ -85,6 +90,7 @@ function render() {
   $('delete-playlist').disabled = fallback; $('fallback-note').hidden = !fallback; $('schedule-fields').hidden = fallback; $('delete-files-option').hidden = fallback; $('delete-playlist-files').checked = false;
   $('starts-at').value = localTime(playlist.schedule?.startsAt); $('ends-at').value = localTime(playlist.schedule?.endsAt); $('priority').value = playlist.priority;
   renderTracks(); renderLibrary();
+  views?.refresh();
 }
 async function load() {
   if (dirty && !confirm('Bỏ các thay đổi chưa lưu và tải lại?')) return;
@@ -96,13 +102,13 @@ async function load() {
     const data = await api('/api/admin/bgm'); config = data.config; savedConfig=structuredClone(config); version = data.version; selectedId = config.playlists.some(p => p.id === selectedId) ? selectedId : config.fallbackId;
     library = []; let cursor = null;
     do { const result = await api('/api/admin/bgm/library' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : '')); if (!cursor) library.push(...result.defaults); library.push(...result.files); cursor = result.cursor; } while (cursor);
-    dirty = false; pendingPlaylistFileDeletes = []; $('workspace').hidden = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name;
-    status('Đã tải cấu hình. Mọi thay đổi chỉ có hiệu lực sau khi bấm Lưu & áp dụng thay đổi.'); render();
+    dirty = false; pendingPlaylistFileDeletes = []; $('workspace').hidden = false; $('active').textContent = 'Cấu hình đã lưu · Playlist theo lịch: ' + data.active.name;
+    status('Đã tải cấu hình.'); render();
   } catch (error) { status(error.message, true); }
   finally { setBusy(false); }
 }
 $('reload').onclick = load;
-$('add-playlist').onclick = () => { const playlist = { id: crypto.randomUUID(), name: 'Playlist mới', enabled: true, priority: 10, schedule: { startsAt: '', endsAt: '' }, tracks: [] }; config.playlists.push(playlist); selectedId = playlist.id; markDirty(); render(); $('playlist-name').focus(); };
+$('add-playlist').onclick = () => { const playlist = { id: crypto.randomUUID(), name: 'Playlist mới', enabled: true, priority: 10, schedule: { startsAt: '', endsAt: '' }, tracks: [] }; config.playlists.push(playlist); selectedId = playlist.id; markDirty(); render(); views.openPlaylist(playlist.id); $('playlist-name').focus(); };
 let deleteConfirmation = null;
 $('delete-playlist').onclick = () => {
   if (selectedId === config.fallbackId || busy) return;
@@ -116,7 +122,7 @@ $('delete-playlist').onclick = () => {
   $('delete-playlist-confirm').hidden = false;
   $('confirm-delete-playlist').focus();
 };
-$('cancel-delete-playlist').onclick = () => { deleteConfirmation = null; $('delete-playlist-confirm').hidden = true; };
+$('cancel-delete-playlist').onclick = () => { deleteConfirmation = null; $('delete-playlist-confirm').hidden = true; $('delete-playlist').focus(); };
 $('confirm-delete-playlist').onclick = () => {
   const pending = deleteConfirmation;
   if (!pending || pending.id !== selectedId || busy) { $('delete-playlist-confirm').hidden = true; return; }
@@ -131,11 +137,12 @@ $('playlist-enabled').onchange = event => { selected().enabled = event.target.ch
 for (const [id, key] of [['starts-at', 'startsAt'], ['ends-at', 'endsAt']]) $(id).onchange = event => { selected().schedule[key] = utcTime(event.target.value); markDirty(); };
 $('priority').onchange = event => { selected().priority = Number(event.target.value); markDirty(); };
 $('search').oninput = renderLibrary;
+$('library-source').onchange = renderLibrary;
 $('publish').onclick = async () => {
   if (!dirty || busy) return; setBusy(true);
   try {
     const data = await api('/api/admin/bgm', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'If-Match': version }, body: JSON.stringify(config) });
-    version = data.version; savedConfig=structuredClone(config); dirty = false; $('active').textContent = 'Đang áp dụng: ' + data.active.name;
+    version = data.version; savedConfig=structuredClone(config); dirty = false; $('active').textContent = 'Cấu hình đã lưu · Playlist theo lịch: ' + data.active.name;
     const deleted = [];
     for (const src of pendingPlaylistFileDeletes) {
       try {
@@ -192,7 +199,8 @@ $('upload').onchange = async event => {
 };
 const beforeUnload = event => { if (dirty || uploadController) { event.preventDefault(); event.returnValue = ''; } };
 window.addEventListener('beforeunload', beforeUnload);
+views = createBgmViews(root, {getState:()=>({config,selectedId,dirty}), onSelect:id=>{if(busy||!config?.playlists.some(p=>p.id===id))return;selectedId=id;$('delete-playlist-confirm').hidden=true;deleteConfirmation=null;render();}});
 load();
 
-return () => { uploadController?.abort();window.removeEventListener('beforeunload', beforeUnload); };
+return () => { views.dispose();uploadController?.abort();window.removeEventListener('beforeunload', beforeUnload); };
 }

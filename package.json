@@ -7,7 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/bgm.test.mjs tests/audio-upload.test.mjs tests/video-uploaders.test.mjs tests/playlist-titles.test.mjs",
+    "test": "node --test tests/bgm.test.mjs tests/audio-upload.test.mjs tests/video-uploaders.test.mjs tests/playlist-titles.test.mjs tests/admin-ui.test.mjs",
+    "preview:ui": "node tests/ui-preview.mjs",
     "assets:fetch": "node assets.mjs",
     "build": "node build.mjs",
     "check": "node check.mjs",

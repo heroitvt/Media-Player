@@ -1,3 +1,6 @@
+import {bgmViewFromHash} from './bgm-views.js';
+import {createPlaylistWorkspace} from './playlist-workspace.js';
+import {createContentWorkspaces} from './content-workspaces.js';
 // Components use the existing application's React instance and session.
 export function createAdminUI(React) {
  const h = React.createElement;
@@ -10,26 +13,32 @@ export function createAdminUI(React) {
   drive:'M4 4h16v16H4z M4 14h16 M7 17h.01 M11 17h.01',
   users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.87',
   external:'M14 3h7v7 M21 3l-11 11 M10 3H3v18h18v-7',
+  chevron:'m9 5 7 7-7 7',
   lock:'M5 10h14v11H5z M8 10V6a4 4 0 0 1 8 0v4',
   logout:'M9 21H3V3h6 M9 12h12 M17 8l4 4-4 4'
  };
  const icon = name => h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:paths[name]}));
+ const chevron = () => h('span',{className:'sidebar-chevron','aria-hidden':true},icon('chevron'));
  const groups = [
-  ['KHÔNG GIAN LÀM VIỆC',[['dashboard','Tổng quan','dashboard',true]]],
-  ['QUẢN LÝ NỘI DUNG',[['videos','Thư viện video','videos'],['playlists','Playlist & Lịch phát','playlists'],['audio','Quảng cáo audio','audio',true],['bgm','Nhạc nền & Lịch phát','bgm',true]]],
+  ['VIDEO',[['videos','Thư viện video','videos'],['playlists','Playlist video','playlists']]],
+  ['ÂM THANH',[['bgm','Nhạc nền','bgm',true],['audio','Quảng cáo audio','audio',true]]],
   ['HỆ THỐNG',[['drive','Kho lưu trữ','drive'],['users','Tài khoản','users',true]]]
  ];
  function AdminSidebar({open,active,user,isAdmin,onNavigate,onPassword,onLogout}) {
+  const [view,setView]=React.useState(bgmViewFromHash);
+  React.useEffect(()=>{const sync=()=>setView(bgmViewFromHash());window.addEventListener('media:bgm-view',sync);window.addEventListener('hashchange',sync);return()=>{window.removeEventListener('media:bgm-view',sync);window.removeEventListener('hashchange',sync);};},[]);
+  const goBgm=next=>{onNavigate('bgm');history.replaceState(null,'','#bgm/'+next);setView(next);window.dispatchEvent(new CustomEvent('media:bgm-view',{detail:next}));};
+  const navItem=([id,title,glyph])=>h('div',{key:id},h('button',{type:'button','aria-current':active===id?'page':undefined,className:'sidebar-item',onClick:()=>id==='bgm'?goBgm(view):onNavigate(id)},icon(glyph),h('span',null,title),active===id&&h('span',{className:'nav-indicator','aria-hidden':true})),id==='bgm'&&active==='bgm'&&h('div',{className:'sidebar-subnav','aria-label':'Nhạc nền'},[['playlists','Playlist'],['schedule','Lịch phát'],['library','Thư viện nhạc']].map(([key,label])=>h('button',{key,type:'button','aria-current':view===key?'page':undefined,onClick:()=>goBgm(key)},label))));
   return h('aside',{id:'admin-navigation',className:`media-sidebar ${open?'is-open':''}`},
    h('div',{className:'sidebar-brand'},h('span',{className:'brand-mark'},icon('audio')),h('div',null,h('strong',null,'Media Player'),h('span',null,'TRUNG TÂM QUẢN TRỊ'))),
-   h('nav',{'aria-label':'Quản trị',className:'sidebar-nav'},groups.map(([label,items])=>{
+   h('nav',{'aria-label':'Quản trị',className:'sidebar-nav'},isAdmin&&navItem(['dashboard','Tổng quan','dashboard']),groups.map(([label,items])=>{
     const visible=items.filter(item=>!item[3]||isAdmin);if(!visible.length)return null;
-    return h('section',{className:'sidebar-group',key:label},h('h2',null,label),visible.map(([id,title,glyph])=>h('button',{key:id,type:'button','aria-current':active===id?'page':undefined,className:'sidebar-item',onClick:()=>onNavigate(id)},icon(glyph),h('span',null,title),active===id&&h('span',{className:'nav-indicator','aria-hidden':true}))));
+    return h('details',{className:'sidebar-group',key:label,open:visible.some(item=>item[0]===active)},h('summary',null,label,chevron()),visible.map(navItem));
    })),
-   h('section',{className:'sidebar-players'},h('h2',null,'MỞ TRÌNH PHÁT'),[
+   h('details',{className:'sidebar-players'},h('summary',null,'Mở trình phát ↗',chevron()),[
     ['TV Web Player','https://vnvc-player.pages.dev','videos'],['Audio Player','https://vnvc-audio.pages.dev','audio'],['Video theo mã','https://vnvc-video.pages.dev','playlists']
    ].map(([title,url,glyph])=>h('a',{key:url,href:url,target:'_blank',rel:'noreferrer',className:'player-shortcut'},icon(glyph),h('span',null,title),icon('external')))),
-   h('footer',{className:'sidebar-footer'},h('div',{className:'sidebar-user'},h('span',{className:'user-avatar'},(user.username||'U').slice(0,1).toUpperCase()),h('div',null,h('strong',null,user.username),h('span',null,isAdmin?'Quản trị viên':'Thành viên'))),h('div',{className:'account-actions'},h('button',{type:'button',onClick:onPassword},icon('lock'),'Đổi mật khẩu'),h('button',{type:'button',onClick:onLogout,className:'logout-action'},icon('logout'),'Đăng xuất'))));
+   h('footer',{className:'sidebar-footer'},h('details',{className:'sidebar-account'},h('summary',{className:'sidebar-user'},h('span',{className:'user-avatar'},(user.username||'U').slice(0,1).toUpperCase()),h('div',null,h('strong',null,user.username),h('span',null,isAdmin?'Quản trị viên':'Thành viên')),chevron()),h('div',{className:'account-actions'},h('button',{type:'button',onClick:onPassword},icon('lock'),'Đổi mật khẩu'),h('button',{type:'button',onClick:onLogout,className:'logout-action'},icon('logout'),'Đăng xuất')))));
  }
  function BgmPanel({active}) {
   const host=React.useRef(null),[visited,setVisited]=React.useState(active);
@@ -66,5 +75,6 @@ export function createAdminUI(React) {
     hasCustomTitle&&h('button',{type:'button',onClick:()=>onChange({displayTitle:null,videoTitle:original})},'Dùng tên gốc'))),
    hasCustomTitle&&h('small',null,'Tên gốc: '+original));
  }
- return {AdminSidebar,BgmPanel,PlaylistVideoTitle};
+ const PlaylistWorkspace=createPlaylistWorkspace(React);
+ return {AdminSidebar,BgmPanel,PlaylistVideoTitle,PlaylistWorkspace,...createContentWorkspaces(React)};
 }

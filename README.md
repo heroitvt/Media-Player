@@ -1,5 +1,14 @@
 # Media Player
 
+## Giao diện quản trị
+
+- Sidebar chia nhóm Video, Âm thanh và Hệ thống; nhóm có thể mở/thu gọn. Lối mở trình phát nằm trong menu tiện ích.
+- Nhạc nền có ba màn hình **Playlist / Lịch phát / Thư viện nhạc**. Menu con dùng chung bản chỉnh sửa; **Lưu & áp dụng thay đổi** vẫn lưu toàn bộ cấu hình nhạc nền. Upload vẫn thêm bài vào playlist đích đang chọn.
+- Playlist video có danh sách riêng và các tab **Nội dung / Lịch phát / Thông tin & chia sẻ**. Lưu & xuất bản vẫn áp dụng nội dung và lịch của playlist đang mở. Phát ngay nằm trong nhóm Điều khiển TV.
+- Bộ nguồn giao diện đọc được: `pages/admin/public/bgm-views.js`, `playlist-workspace.js`, `content-workspaces.js`, `admin-shell.js` và CSS tương ứng. Bundle phục hồi tiếp tục được ghép qua các anchor kiểm tra trong `admin-shell.mjs`.
+- Xem thử độc lập: chạy `npm run build`, rồi `npm run preview:ui`; mở `http://localhost:5190/#bgm/playlists`. Bản này dùng dữ liệu mẫu trong bộ nhớ, không kết nối API/DB/R2 production. Các tác vụ upload, điều khiển TV và một số thao tác quản trị không được mô phỏng; tải lại tiến trình sẽ đặt lại dữ liệu mẫu.
+- Báo cáo thay đổi và kiểm tra: [UI-CHANGES.md](UI-CHANGES.md).
+
 Code và cấu hình production cho các dự án Cloudflare đang tồn tại của account `dc2d17eb72d3156c8324b3e26a14efaa`.
 
 Repo chính: https://github.com/heroitvt/Media-Player. Quy trình triển khai yêu cầu commit sạch đã có trên `origin/main` trước khi cập nhật Cloudflare. Mỗi lần deploy được gắn SHA của commit Git tương ứng.
